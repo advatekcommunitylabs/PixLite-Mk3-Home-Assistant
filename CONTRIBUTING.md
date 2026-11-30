@@ -23,6 +23,8 @@ Protocol tests exercise the real HTTP client against loopback. Home Assistant te
 
 For the Windows export check, add `--windows` and use a new output directory. Install `coverage` alongside the existing test dependencies. The runner retains fixtures and rejects deletion, subprocesses, UDP and non-loopback network operations during tests. It does not alter the installed interpreter or contact controllers. See [Core preparation and evidence](docs/core-preparation.md) for architecture, rule mapping, publication gates and the proposed upstream user documentation. The exporter places that document separately under `documentation/source/_integrations`; it does not belong in the Core source tree.
 
+The exporter also prepares eight PNGs from official Advatek artwork under `branding/core_integrations/advatek_pixlite`. [Submission preparation](docs/upstream/README.md) contains the separate documentation/branding handoff and complete human PR drafts. [Client publication](docs/client-release.md) describes the source-archive verification command and the inactive release-only proposal. A prepared image, draft template or locally passing archive does not complete an upstream review or authorize CI/publication.
+
 ## Preparing a Core contribution
 
 Follow Home Assistant's [new integration guide](https://contributors.home-assistant.io/core/integrations/create/), [development checklist](https://contributors.home-assistant.io/core/development/checklist/), and [Core AGENTS.md](https://github.com/home-assistant/core/blob/dev/AGENTS.md). Check these living sources again immediately before submission.

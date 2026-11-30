@@ -3,6 +3,7 @@ title: Advatek PixLite Mk3
 description: Monitor an Advatek PixLite Mk3 controller locally in Home Assistant.
 ha_category:
   - Sensor
+ha_release: "2027.1"
 ha_iot_class: Local Polling
 ha_config_flow: true
 ha_codeowners:
@@ -13,16 +14,16 @@ ha_platforms:
 ha_integration_type: device
 ---
 
-The **Advatek PixLite Mk3** integration monitors controller health, output measurements and playback status over the local network. Each controller has its own device and integration entry. Internet access is not required for controller communication.
+The **Advatek PixLite Mk3** integration connects Home Assistant to [Advatek Lighting](https://www.advateklighting.com) controllers to monitor health, output measurements and playback status over the local network. Each controller has its own device and integration entry. Internet access is not required for controller communication.
 
 PixLite controllers receive lighting data and drive connected pixels or lighting outputs. SHOWTime is Advatek's software for preparing and managing recorded lighting content for installations. This integration reads the controller's existing playback status; it does not create, upload or start SHOWTime scenes or playlists.
 
 ## Prerequisites
 
-- A PixLite Mk3 controller advertising support for API v1.9.
-- Its network address and the credentials of an enabled controller user. The operator account is sufficient for the reads used here.
-- A network route between Home Assistant and the controller. For a direct connection, place them on the same subnet. An address reachable from a different computer is not necessarily reachable from Home Assistant.
-- For Advatek HTTPS, the controller's IPv4 address and MAC address independently obtained from its physical label.
+1. Check that the controller is a PixLite Mk3 advertising support for API v1.9.
+2. Obtain its network address and the credentials of an enabled controller user. The operator account is sufficient for the reads used here.
+3. Check that Home Assistant has a network route to the controller. For a direct connection, place them on the same subnet. An address reachable from a different computer is not necessarily reachable from Home Assistant.
+4. For Advatek HTTPS, obtain the controller's IPv4 address and MAC address independently from its physical label.
 
 The integration uses API-reported capabilities to select sensors. A4-S and E16-S firmware 3.15.0 have retained physical verification; other models and firmware are not covered by that verification.
 
@@ -32,7 +33,7 @@ The integration uses API-reported capabilities to select sensors. A4-S and E16-S
 IP address or hostname:
   description: "Controller address without a scheme, path or port. Use a literal IPv4 address for Advatek HTTPS."
 User type:
-  description: "Select Administrator or Operator to match the controller account."
+  description: "Select admin for Administrator or oper for Operator to match the controller account."
 Password:
   description: "Password for the selected controller account. Leave empty only if that account has no password."
 Use HTTPS:

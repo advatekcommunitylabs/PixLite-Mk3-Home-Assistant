@@ -27,6 +27,7 @@ def main() -> None:
         "script",
         "tests/components",
         "docs/upstream",
+        "branding",
     ):
         source_files.extend(
             path

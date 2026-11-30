@@ -40,9 +40,9 @@ The monitoring coordinator reads constants for identity, selected `statistic` fi
 | Entity identity and names | `test_sensor.py`: registry identities, translated names, diagnostics, capability filtering and preservation of user choices. |
 | Entity event setup | Exempt: entities use `CoordinatorEntity` subscriptions, not custom event subscriptions. |
 | Actions, conditions and triggers documentation | Exempt: the initial candidate registers none. |
-| User description, installation and removal documentation | Proposed upstream document is supplied. Keep the rules pending until the corresponding documentation contribution is reconciled and linked. |
-| Brand assets | Pending: approved Advatek icon/logo in `home-assistant/brands/core_integrations/advatek_pixlite`. See the [current specifications](https://github.com/home-assistant/brands#image-specification). Do not substitute the Community Labs banner for the product brand. |
-| Dependency transparency | Pending: the separate client release described below. |
+| User description, installation and removal documentation | The upstream page and complete PR draft are prepared under `docs/upstream/`, including provisional release metadata, numbered prerequisites, connection fields, standard setup/removal includes and effects. Local checks cover all three rules. Formal closure awaits the human-reviewed companion contribution. |
+| Brand assets | Eight PNGs, original vector sources, provenance and the complete PR draft are prepared under `branding/` and `docs/upstream/`. Normal/dark and standard/double-resolution variants meet the checked [image specifications](https://github.com/home-assistant/brands#image-specification). Formal closure awaits the upstream branding contribution. |
+| Dependency transparency | A retained source distribution passes 196 protocol/TLS cases from the extracted archive. The release handoff and remaining public CI/PyPI/wheel requirements are in [client publication](client-release.md). The upload block remains; local artifacts do not close this rule. |
 
 ## Client release boundary
 
@@ -50,7 +50,7 @@ The integration and client use Apache 2.0 with LICENSE and NOTICE included. `pyp
 
 Before Core submission, create a reviewed client release with a public source tag matching its version, a wheel and source distribution, and automatic publication from public source. Home Assistant's [library requirements](https://contributors.home-assistant.io/core/integrations/api-library/#requirements) require automatic publication. This conflicts with the project's current prohibition on GitHub automation. Resolve that decision before enabling any workflow or removing the upload block. This branch creates no new workflow and does not publish a package.
 
-The eventual release process should validate the exact source and metadata, test the built distribution in an isolated environment, retain SHA-256 hashes, and publish through PyPI trusted publishing with a protected release environment. Limit triggers to reviewed client release tags and keep ordinary pushes and pull requests from starting paid CI. Review the resulting source archive, dependencies, licence files, public tag and publication logs before pinning the version in a Core manifest. A local import of the source tree does not verify an installed distribution.
+The [client release handoff](client-release.md) defines a Windows-only, release-tag-only proposal with a protected publishing environment. It remains inactive. The source archive is now built and tested independently; a real wheel, public job and PyPI readback remain required. A local source import or source archive alone does not verify an installed wheel.
 
 ## Reproduce the offline export check
 
@@ -66,6 +66,6 @@ Before a human submits upstream, run the target Core checkout's integration test
 
 ## Submission scope
 
-Prepare three linked contributions: a small Core sensor integration, its user documentation, and its branding assets. The client must already have a verifiable release. Retain AI disclosure and the experimental Labs stance; the human contributor must understand the code and personally answer upstream review. No Works with Home Assistant, engineering-team support, Bronze acceptance or other certification is implied.
+The exporter now prepares three separate trees: a small Core sensor integration and tests, user documentation, and branding assets. The complete documentation and branding PR drafts are under `docs/upstream/`; their human checklists remain unchecked. The client must already have a verifiable release before Core submission. Retain AI disclosure and the experimental Labs stance; the human contributor must understand the code and personally answer upstream review. No Works with Home Assistant, engineering-team support, Bronze acceptance or other certification is implied.
 
 References checked on 30 November 2026: [initial integration scope](https://contributors.home-assistant.io/core/integrations/create/), [quality rules](https://contributors.home-assistant.io/core/quality-scale/rules/), [library requirements](https://contributors.home-assistant.io/core/integrations/api-library/), [submission and AI policy](https://contributors.home-assistant.io/core/development/submitting/), and Advatek's versioned API v1.9 document dated 17 June 2026. The shared protocol reference provenance is recorded in the parent project's `references/advatek/protocols/README.md`.
