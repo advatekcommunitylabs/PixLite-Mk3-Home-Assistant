@@ -40,6 +40,8 @@ class PixLiteConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             data = dict(user_input)
             data.setdefault("password", "")
+            if data.get("port") == 0:
+                data["port"] = None
             try:
                 data["host"] = normalize_host(data["host"])
                 client = PixLiteClient(async_get_clientsession(self.hass), **data)
@@ -80,7 +82,9 @@ class PixLiteConfigFlow(ConfigFlow, domain=DOMAIN):
                     ),
                     probatio.Required("use_ssl", default=False): bool,
                     probatio.Optional("expected_mac", default=""): str,
-                    probatio.Optional("port"): probatio.Port(),
+                    probatio.Optional("port", default=0): probatio.All(
+                        probatio.Coerce(int), probatio.Range(min=0, max=65535)
+                    ),
                 }
             ),
         )

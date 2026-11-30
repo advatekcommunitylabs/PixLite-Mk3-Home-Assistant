@@ -67,6 +67,12 @@ def prepare(output: Path, client_version: str, *, draft: bool) -> None:
             )
         )
         (tests / source.name).write_text(text)
+    documentation = output / "documentation/source/_integrations"
+    documentation.mkdir(parents=True)
+    shutil.copyfile(
+        ROOT / "docs/upstream/advatek_pixlite.markdown",
+        documentation / "advatek_pixlite.markdown",
+    )
     (output / "READINESS.md").write_text(
         "# Contribution preparation\n\n"
         "This tree is a draft for human review. It does not assert Bronze compliance, "

@@ -4,14 +4,14 @@ Keep changes focused and include tests for observable behavior. Use short functi
 
 ## Development
 
-The contribution candidate targets Home Assistant 2026.10.2 and Python 3.14.2 or later. Home Assistant runtime tests require Linux. Use an isolated environment:
+The retained contribution test target is Home Assistant 2026.10.2 and Python 3.14.2. The official custom-component pytest plugin requires Linux; the exported candidate also has a Windows-only fixture runner using actual HA interfaces. This does not qualify a newer HA version or replace the target Core checks. Use an isolated environment:
 
 ```sh
 python -m pip install homeassistant==2026.10.2 pytest-homeassistant-custom-component==0.13.373 ruff==0.17.2 build
 python -m pip install --no-deps -e .
 python -m pytest tests/test_api.py tests/test_controls.py -q
 python -m pytest tests/components/advatek_pixlite -q
-python script/test_core_candidate.py
+python -B script/test_core_candidate.py --output dist/core-test-new
 ruff check custom_components core script tests/components
 ruff format --check custom_components core script tests/components
 python -m build
@@ -21,9 +21,11 @@ Protocol tests exercise the real HTTP client against loopback. Home Assistant te
 
 `custom_components/advatek_pixlite` is the complete custom integration. `core/advatek_pixlite` holds the smaller initial Core contribution. `script/prepare_core.py` exports the latter with shared sensor and entity implementations into `homeassistant/components/advatek_pixlite` and its tests into `tests/components/advatek_pixlite`. The protocol package contains only `_client`, independently of Home Assistant.
 
+For the Windows export check, add `--windows` and use a new output directory. Install `coverage` alongside the existing test dependencies. The runner retains fixtures and rejects deletion, subprocesses, UDP and non-loopback network operations during tests. It does not alter the installed interpreter or contact controllers. See [Core preparation and evidence](docs/core-preparation.md) for architecture, rule mapping, publication gates and the proposed upstream user documentation. The exporter places that document separately under `documentation/source/_integrations`; it does not belong in the Core source tree.
+
 ## Preparing a Core contribution
 
-Follow Home Assistant's [contribution guide](https://github.com/home-assistant/developers.home-assistant/blob/master/docs/core/integration/contributing_to_core.md), [development checklist](https://contributors.home-assistant.io/core/development/checklist/), and [Core AGENTS.md](https://github.com/home-assistant/core/blob/dev/AGENTS.md). Check these living sources again immediately before submission.
+Follow Home Assistant's [new integration guide](https://contributors.home-assistant.io/core/integrations/create/), [development checklist](https://contributors.home-assistant.io/core/development/checklist/), and [Core AGENTS.md](https://github.com/home-assistant/core/blob/dev/AGENTS.md). Check these living sources again immediately before submission.
 
 The initial contribution has one platform, `sensor`, and only the code needed for monitoring. Keep light, select, button, number, binary-sensor, and media-player additions in separately reviewed follow-up PRs. Do not submit this entire repository or its internal review documents to Core.
 
