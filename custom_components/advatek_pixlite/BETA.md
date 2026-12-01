@@ -18,7 +18,7 @@ The tested HA target is 2026.10.2. Newer/older versions and supported Linux depl
 
 Selecting a scene, playlist, palette colour or picker colour can immediately change live output. The pixel light affects pixel outputs together, not individual ports. Brightness-only control preserves playback mode; colour selection switches to solid-colour playback. W/X are raw channels, not calibrated Kelvin controls. Blank does not disconnect electrical power. Existing scene/playlist files must already be on the controller; this integration does not upload media or edit commissioning settings.
 
-Optional diagnostic sensors and raw W/X number entities can be enabled from entity settings. Existing custom entity names and registry IDs are retained when upgrading this integration. Refer to the source README for the complete controls and automation examples.
+Optional diagnostic sensors and raw W/X number entities can be enabled from entity settings. Existing custom entity names and registry IDs are retained when upgrading this integration. See the [full usage guide](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/blob/main/docs/usage.md) for the complete controls and automation examples.
 
 ## Roll back or remove
 
