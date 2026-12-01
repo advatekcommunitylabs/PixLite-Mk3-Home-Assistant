@@ -8,6 +8,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.advatek_pixlite.api import (
     InvalidAuth,
     InvalidCertificate,
+    InvalidMAC,
     PixLiteError,
     UnsupportedDevice,
 )
@@ -35,8 +36,30 @@ async def test_user_flow(
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Garden"
     assert result["result"].unique_id == "aabbccddeeff"
     assert result["data"]["password"] == ""
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize("port", [0, 8080])
+async def test_port_selection(
+    hass: HomeAssistant, mock_client: MagicMock, port: int
+) -> None:
+    """Persist protocol defaults and explicit connection ports without ambiguity."""
+    result = await hass.config_entries.flow.async_init(
+        "advatek_pixlite",
+        context={"source": SOURCE_USER},
+        data={
+            "host": "192.0.2.10",
+            "username": "admin",
+            "use_ssl": False,
+            "port": port,
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["port"] == (port or None)
+    assert result["result"].unique_id == "aabbccddeeff"
     await hass.async_block_till_done()
 
 
@@ -71,6 +94,7 @@ async def test_connection_error_and_recovery(
     mock_client.initialize.side_effect = None
     result = await hass.config_entries.flow.async_configure(result["flow_id"], data)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "aabbccddeeff"
     await hass.async_block_till_done()
 
 
@@ -92,6 +116,7 @@ async def test_invalid_host_and_recovery(
     data["host"] = "192.0.2.10"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], data)
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "aabbccddeeff"
     await hass.async_block_till_done()
 
 
@@ -116,3 +141,48 @@ async def test_duplicate_controller(
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_invalid_mac_and_recovery(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """Reject a malformed provisioned identity and finish after correcting it."""
+    from unittest.mock import patch
+
+    data = {
+        "host": "192.0.2.10",
+        "username": "oper",
+        "use_ssl": True,
+        "expected_mac": "invalid",
+    }
+    with patch(
+        "custom_components.advatek_pixlite.config_flow.PixLiteClient",
+        side_effect=InvalidMAC("Invalid MAC"),
+    ):
+        result = await hass.config_entries.flow.async_init(
+            "advatek_pixlite",
+            context={"source": SOURCE_USER},
+            data=data,
+        )
+    assert result["errors"] == {"expected_mac": "invalid_mac"}
+    data["expected_mac"] = "AA:BB:CC:DD:EE:FF"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], data)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["result"].unique_id == "aabbccddeeff"
+    await hass.async_block_till_done()
+
+
+async def test_product_name_fallback(
+    hass: HomeAssistant, mock_client: MagicMock
+) -> None:
+    """Use the API product name when no nickname is configured."""
+    mock_client.version = {"nickname": ""}
+    result = await hass.config_entries.flow.async_init(
+        "advatek_pixlite",
+        context={"source": SOURCE_USER},
+        data={"host": "192.0.2.10", "username": "oper", "use_ssl": False},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "PixLite A4-S Mk3"
+    assert result["result"].unique_id == "aabbccddeeff"
+    await hass.async_block_till_done()

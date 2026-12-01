@@ -67,6 +67,21 @@ def prepare(output: Path, client_version: str, *, draft: bool) -> None:
             )
         )
         (tests / source.name).write_text(text)
+    documentation = output / "documentation/source/_integrations"
+    documentation.mkdir(parents=True)
+    shutil.copyfile(
+        ROOT / "docs/upstream/advatek_pixlite.markdown",
+        documentation / "advatek_pixlite.markdown",
+    )
+    branding = output / "branding/core_integrations/advatek_pixlite"
+    branding.mkdir(parents=True)
+    for name in ("icon", "dark_icon", "logo", "dark_logo"):
+        for scale in ("", "@2x"):
+            filename = f"{name}{scale}.png"
+            shutil.copyfile(
+                ROOT / "branding/core_integrations/advatek_pixlite" / filename,
+                branding / filename,
+            )
     (output / "READINESS.md").write_text(
         "# Contribution preparation\n\n"
         "This tree is a draft for human review. It does not assert Bronze compliance, "

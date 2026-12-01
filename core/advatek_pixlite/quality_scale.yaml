@@ -2,28 +2,40 @@ rules:
   action-setup:
     status: exempt
     comment: The sensor platform does not register custom actions.
-  appropriate-polling: todo
-  brands: todo
-  common-modules: todo
-  config-flow-test-coverage: todo
-  config-flow: todo
-  dependency-transparency: todo
+  appropriate-polling: done
+  brands:
+    status: todo
+    comment: Eight validated PNG assets and the complete PR draft are prepared in branding/ and docs/upstream/; upstream submission and review remain pending.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: todo
+    comment: The source archive passes independent protocol/TLS tests. A public CI-built PyPI release, matching tag and reviewed wheel are still required; see docs/client-release.md.
   docs-actions:
     status: exempt
     comment: The sensor platform does not register custom actions.
   docs-conditions:
     status: exempt
     comment: The integration does not register conditions.
-  docs-high-level-description: todo
-  docs-installation-instructions: todo
-  docs-removal-instructions: todo
+  docs-high-level-description:
+    status: todo
+    comment: Product context and the official Advatek link are prepared in docs/upstream/advatek_pixlite.markdown; the companion documentation PR remains pending.
+  docs-installation-instructions:
+    status: todo
+    comment: Numbered prerequisites, the standard config-flow include and all six connection fields are prepared in the upstream page; companion PR pending.
+  docs-removal-instructions:
+    status: todo
+    comment: The standard removal include and controller/dashboard effects are documented in the upstream page; companion PR pending.
   docs-triggers:
     status: exempt
     comment: The integration does not register triggers.
-  entity-event-setup: todo
-  entity-unique-id: todo
-  has-entity-name: todo
-  runtime-data: todo
-  test-before-configure: todo
-  test-before-setup: todo
-  unique-config-entry: todo
+  entity-event-setup:
+    status: exempt
+    comment: Entities subscribe through CoordinatorEntity and register no custom events.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done

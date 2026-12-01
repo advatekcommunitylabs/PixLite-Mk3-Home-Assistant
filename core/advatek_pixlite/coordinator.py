@@ -4,7 +4,13 @@ from datetime import timedelta
 import logging
 from typing import Any, TypedDict
 
-from advatek_pixlite_client import InvalidAuth, PixLiteClient, PixLiteError
+from advatek_pixlite_client import (
+    InvalidAuth,
+    InvalidCertificate,
+    PixLiteClient,
+    PixLiteError,
+    UnsupportedDevice,
+)
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -49,6 +55,8 @@ class PixLiteCoordinator(DataUpdateCoordinator[PixLiteData]):
             await self.client.initialize()
         except InvalidAuth as err:
             raise ConfigEntryAuthFailed from err
+        except (InvalidCertificate, UnsupportedDevice) as err:
+            raise ConfigEntryError(str(err)) from err
         except PixLiteError as err:
             raise UpdateFailed(str(err)) from err
         if self.client.unique_id != self.config_entry.unique_id:

@@ -56,6 +56,7 @@ class UnsupportedDevice(PixLiteError):
 
 
 def password_hash(password: str) -> str:
+    """Encode the API's SHA-256 password token without retaining plaintext."""
     return (
         base64.urlsafe_b64encode(hashlib.sha256(password.encode()).digest())
         .decode()
@@ -64,6 +65,7 @@ def password_hash(password: str) -> str:
 
 
 def normalize_host(host: str) -> str:
+    """Normalize an address and reject URL, path and port syntax."""
     host = host.strip().lower()
     if not re.fullmatch(r"[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", host):
         raise ValueError("Enter an IPv4 address or hostname without a URL or port")
@@ -86,6 +88,8 @@ def _controller_identity(constants: dict[str, Any]) -> str:
 
 
 class PixLiteClient:
+    """Serialize API requests with a shared session and optional MAC-pinned TLS."""
+
     def __init__(
         self,
         session: aiohttp.ClientSession,
@@ -96,6 +100,7 @@ class PixLiteClient:
         port: int | None = None,
         expected_mac: str = "",
     ) -> None:
+        """Bind connection settings without sending requests or owning the session."""
         self.session = session
         self.base_url = f"{'https' if use_ssl else 'http'}://{normalize_host(host)}:{port or (4443 if use_ssl else 80)}"
         self.auth = {"user": username, "auth": password_hash(password)}
@@ -162,6 +167,7 @@ class PixLiteClient:
     async def request(
         self, name: str, params: dict[str, Any] | None = None
     ) -> dict[str, Any]:
+        """Send one API request without automatically replaying output operations."""
         body = {"req": name}  # req must be the first JSON member.
         if params is not None:
             body["params"] = params
@@ -170,6 +176,7 @@ class PixLiteClient:
     async def read(
         self, object_name: str, paths: list[str] | None = None
     ) -> dict[str, Any]:
+        """Read an object or selected paths and validate the returned object envelope."""
         result = await self.request(object_name + "Read", {"path": paths or [""]})
         value = result.get(object_name)
         if not isinstance(value, dict):
@@ -177,6 +184,7 @@ class PixLiteClient:
         return value
 
     async def initialize(self) -> dict[str, Any]:
+        """Validate API support, metadata and identity before exposing capabilities."""
         self.version = await self._exchange("GET", "/ver")
         versions = self.version.get("apiVer")
         if "nickname" in self.version and not isinstance(self.version["nickname"], str):
@@ -214,6 +222,7 @@ class PixLiteClient:
 
     @property
     def unique_id(self) -> str:
+        """Return the normalized unicast MAC from validated controller constants."""
         return _controller_identity(self.constants)
 
     async def verify_identity(self, expected_id: str) -> None:
@@ -223,6 +232,7 @@ class PixLiteClient:
             raise PixLiteError("A different controller is using this address; reconfigure the entry")
 
     async def files(self) -> list[str]:
+        """List scene and playlist filenames without modifying controller media."""
         result = await self.request("fileList", {"pattern": ["*.scn", "*.pl"]})
         files = result.get("files")
         if not isinstance(files, list):

@@ -1,0 +1,6 @@
+include LICENSE NOTICE pyproject.toml
+include docs/client.md docs/https.md
+prune tests
+include tests/conftest.py tests/test_api.py tests/test_tls.py tests/test_advatek_tls.py
+recursive-include tests/fixtures/tls *.pem README.md
+global-exclude *.py[cod]
