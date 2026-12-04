@@ -24,6 +24,8 @@ Control pixel brightness, colour and existing SHOWTime playback, and monitor you
 
 Requires **PixLite Mk3 API v1.9**. Recorded verification covers HA **2026.10.2**, A4-S/E16-S and firmware **3.15.0**. See the [release notes](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.1-beta.1) for runtime requirements and verification limits.
 
+Repository-link installation through Marketplace is being prepared for the next beta. The published `0.4.1-beta.1` remains a manual download. Firmware **3.15** and manual installation remain supported; firmware **3.16.0** compatibility is awaiting physical verification. [Installation paths and upgrade guidance](custom_components/advatek_pixlite/BETA.md#installation-paths).
+
 <details>
 <summary>More screenshots: colour controls and the playlist browser</summary>
 

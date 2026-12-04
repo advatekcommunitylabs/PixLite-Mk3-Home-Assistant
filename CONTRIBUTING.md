@@ -1,58 +1,35 @@
 # Contributing
 
-Keep changes focused and include tests for observable behavior. Use short functional docstrings and concise comments about non-obvious code behavior. Keep review history, agent instructions, approval claims, and internal project discussions out of production source files.
+Keep changes focused and include tests for observable behavior. Use functional docstrings and concise comments about non-obvious code behavior. Keep review history, agent instructions and internal discussions out of runtime code.
 
-## Development
+## Current distribution target
 
-The contribution candidate targets Home Assistant 2026.10.2 and Python 3.14.2 or later. Home Assistant runtime tests require Linux. Use an isolated environment:
+The full custom integration in `custom_components/advatek_pixlite` is being prepared for Marketplace repository-link installation. Preserve all seven platforms, saved configurations and entity identities. Manual installation and firmware 3.15 remain supported. [Distribution details and release checks](docs/marketplace.md) describe the source-tree layout, versioning and remaining installer/firmware qualification.
 
-```sh
-python -m pip install homeassistant==2026.10.2 pytest-homeassistant-custom-component==0.13.373 ruff==0.17.2 build
-python -m pip install --no-deps -e .
-python -m pytest tests/test_api.py tests/test_controls.py -q
-python -m pytest tests/components/advatek_pixlite -q
-python script/test_core_candidate.py
-ruff check custom_components core script tests/components
-ruff format --check custom_components core script tests/components
-python -m build
-```
+GitHub Actions and automatic reviewers remain disabled. Do not enable or dispatch them. Default catalog submission is deferred. Its required Actions are a separate policy decision, not an implicit part of repository-link installation.
 
-Protocol tests exercise the real HTTP client against loopback. Home Assistant tests use its actual config-entry, state-machine, and entity-registry interfaces while mocking the controller boundary. The exported candidate is exercised separately through the custom-integration loader; that check does not replace tests and hassfest in the target Core checkout. Physical-controller verification is a separate requirement. GitHub Actions is disabled at the repository level to control credit usage. The manual-only workflow inherited from PR #1 remains as a reference; it has no push or pull-request triggers. Do not enable or dispatch credit-consuming GitHub automation without a new explicit request.
+## Local checks
 
-`custom_components/advatek_pixlite` is the complete custom integration. `core/advatek_pixlite` holds the smaller initial Core contribution. `script/prepare_core.py` exports the latter with shared sensor and entity implementations into `homeassistant/components/advatek_pixlite` and its tests into `tests/components/advatek_pixlite`. The protocol package contains only `_client`, independently of Home Assistant.
-
-## Preparing a Core contribution
-
-Follow Home Assistant's [contribution guide](https://github.com/home-assistant/developers.home-assistant/blob/master/docs/core/integration/contributing_to_core.md), [development checklist](https://contributors.home-assistant.io/core/development/checklist/), and [Core AGENTS.md](https://github.com/home-assistant/core/blob/dev/AGENTS.md). Check these living sources again immediately before submission.
-
-The initial contribution has one platform, `sensor`, and only the code needed for monitoring. Keep light, select, button, number, binary-sensor, and media-player additions in separately reviewed follow-up PRs. Do not submit this entire repository or its internal review documents to Core.
-
-Before exporting a submission, release the protocol client from a public source repository under an agreed OSI-approved license, using public CI, a matching tag, and PyPI wheel and source distribution. The proposed package is not published. Its `Private :: Do Not Upload` classifier must remain until release review and licensing are complete. Confirm the integration codeowner with Sam before upstream submission.
-
-To inspect the draft tree before release:
+The retained test target is Home Assistant 2026.10.2 and Python 3.14.2 or later. In an isolated environment with those dependencies, pytest, pytest-asyncio, Ruff and pyOpenSSL installed:
 
 ```sh
-python script/prepare_core.py --output dist/core-draft --client-version 0.1.0 --draft
+python -m pytest tests/test_marketplace.py tests/test_api.py tests/test_controls.py tests/test_colour_contract.py tests/test_file_display.py tests/test_tls.py tests/test_advatek_tls.py -q
+python -m pytest tests/test_device_runtime.py -q
+ruff check tests/test_marketplace.py tests/test_api.py tests/test_device_runtime.py
 ```
 
-The destination must not already exist. Without `--draft`, the exporter verifies the requested release and source distribution on PyPI. A generated tree is still a preparation artifact, not evidence of Bronze compliance or approval. Replace the version with the actual reviewed release when one exists.
+The device-runtime tests use actual HA config entries, platforms and registries against loopback controller simulators. Their temporary config folders must remain available until asynchronous HA teardown completes. Windows checks can use a retained-path fixture override without the Linux-dependent custom-component pytest plugin. Keep warnings visible, retain failed attempts and prohibit non-loopback traffic for offline runs. Simulator results do not qualify physical controllers or the native Marketplace installer.
 
-In a human-owned Home Assistant Core fork, branch from `dev`, run `script/setup`, copy only the exported component and test directories, then run:
+The separate `tests/ha` suite uses `pytest-homeassistant-custom-component`, whose plugin has platform-specific dependencies. Keep its results distinct from the direct HA runtime checks. Do not infer native Marketplace support from HA 2026.10.2, which predates that installer.
 
-```sh
-python3 -m script.translations develop --integration advatek_pixlite
-uv run --no-sync pytest tests/components/advatek_pixlite
-python3 -m script.hassfest
-python3 -m script.gen_requirements_all
-uv run --no-sync prek run --all-files
-```
+## Protocol and release changes
 
-Include the generated requirements, CODEOWNERS, translations-related and integration registry files changed by Core's tools. Do not claim these checks passed based on this repository's Ruff or custom-loader tests. Complete all Bronze rules with evidence, including dependency transparency, brands, documentation, and full config-flow test coverage. Do not amend, rebase, or squash already-pushed commits while a PR is under review.
+Use the controller's advertised API range, not its firmware version, to establish compatibility. The current client implements `/v1.9/`. Keep full pinned Advatek HTTPS certificate-path and provisioned-MAC checks before API data, per-entry isolation and no automatic replay of operating commands. Compare changed requests with the applicable versioned API reference and test both retained and new firmware before claiming physical compatibility.
 
-Use the complete current [Core pull request template](https://github.com/home-assistant/core/blob/dev/.github/PULL_REQUEST_TEMPLATE.md), retaining its unchecked boxes and required text. Explain the actual product, initial platform, API library source, release workflow and tag, verification, limitations, and linked documentation/branding PRs. The documentation PR goes to `home-assistant/home-assistant.io` against `next`; the Core PR goes to `home-assistant/core` against `dev`.
+Translations belong in `translations/en.json` for the custom integration. Keep `strings.json` aligned for retained tooling. Bundle branding under `brand/`; its [provenance](docs/branding-provenance.json) records original artwork and exact PNG hashes. Do not ship private QA documents.
 
-## Human submission and correspondence
+The historical sensor-only Core export and client package tools remain in the repository. They are not the Marketplace install payload or prerequisites for this route. The [archived Core preparation guide](docs/core-contribution-archive.md) records that earlier approach. Home Assistant's [1 December 2026 announcement](https://contributors.home-assistant.io/blog/2026/12/01/new-integrations-go-to-the-marketplace/) directs new integrations to Marketplace first.
 
-Home Assistant's [AI policy](https://contributors.home-assistant.io/start/ai-policy/) requires a human to review, understand, and explain each change before submission. Autonomous upstream contributions are not accepted. The human contributor must answer maintainers' substantive questions themselves. This preparation does not authorize an automated upstream submission or certify that the human-review checkboxes are complete.
+## Human review
 
-Manufacturer participation does not imply Works with Home Assistant certification. The existing Front conversation asks for contribution, documentation and branding guidance; it contains the outgoing request and no Home Assistant response at the time of preparation. Do not claim branding permission, certification, acceptance, or a promised listing from that request.
+Follow Home Assistant's [AI policy](https://contributors.home-assistant.io/start/ai-policy/). Human maintainers must review, understand and explain contributions, and own release decisions. AI assistance does not establish approval, certification or engineering-team ownership. Label AI-generated public reviews and distinguish local checks, physical evidence and release status.
