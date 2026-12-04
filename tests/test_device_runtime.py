@@ -11,7 +11,7 @@ import pytest_asyncio
 
 from homeassistant import loader
 from homeassistant.auth import auth_manager_from_config
-from homeassistant.config_entries import ConfigEntries
+from homeassistant.config_entries import ConfigEntries, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry, entity_registry, frame
@@ -109,12 +109,14 @@ async def devices(tmp_path, unused_tcp_port, request, monkeypatch):
 
         async def handler(request, controller=controller):
             if request.method == "GET":
+                assert request.path == "/ver"
                 return web.json_response(
                     {
                         "resp": "version",
                         "result": controller.version,
                     }
                 )
+            assert request.path == "/v1.9/"
             assert request.query["user"] == "oper"
             body = await request.json()
             controller.requests.append(deepcopy(body))
@@ -305,6 +307,82 @@ async def test_https_platforms_controls_reload_and_reconfigure(devices):
     assert await hass.config_entries.async_unload(first.entry.entry_id)
     await peer.async_refresh()
     assert peer.last_update_success
+
+
+@pytest.mark.parametrize("devices", [True], indirect=True)
+async def test_newer_minor_reload_retains_entries_and_registry_preferences(devices):
+    hass, controllers = devices
+    registry = entity_registry.async_get(hass)
+    pixel = controllers[0].entities["pixels"]
+    registry.async_update_entity(pixel, name="Patio pixels", disabled_by=entity_registry.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+
+    def snapshot():
+        return {
+            item.id: (item.entity_id, item.unique_id, item.device_id, item.name, item.disabled_by)
+            for controller in controllers
+            for item in entity_registry.async_entries_for_config_entry(registry, controller.entry.entry_id)
+        }
+
+    before = snapshot()
+    saved = [(controller.entry.entry_id, controller.entry.unique_id, dict(controller.entry.data)) for controller in controllers]
+    for controller in controllers:
+        controller.version.update(apiVer=[{"maj": "v1", "min": [0, 10]}], fwVer="3.16.0", futureField={"enabled": True})
+        controller.data["constant"]["ver"]["fw"] = "3.16.0"
+        controller.data["status"]["futureField"] = {"enabled": True}
+        controller.data["config"]["futureField"] = {"enabled": True}
+        peer = next(other for other in controllers if other is not controller)
+        peer_coordinator = peer.entry.runtime_data
+        assert await hass.config_entries.async_reload(controller.entry.entry_id)
+        await hass.async_block_till_done()
+        assert peer.entry.runtime_data is peer_coordinator
+        await peer_coordinator.async_refresh()
+        assert peer_coordinator.last_update_success
+        assert controller.entry.runtime_data.last_update_success
+        assert controller.entry.runtime_data.client.constants["ver"]["fw"] == "3.16.0"
+    assert saved == [(controller.entry.entry_id, controller.entry.unique_id, dict(controller.entry.data)) for controller in controllers]
+    assert snapshot() == before
+
+
+@pytest.mark.parametrize("devices", [True], indirect=True)
+async def test_saved_entries_and_preferences_survive_runtime_restart(devices, tmp_path, unused_tcp_port):
+    hass, controllers = devices
+    registry = entity_registry.async_get(hass)
+    pixel = controllers[0].entities["pixels"]
+    registry.async_update_entity(pixel, name="Patio pixels", disabled_by=entity_registry.RegistryEntryDisabler.USER)
+    saved = [(controller.entry.entry_id, controller.entry.unique_id, dict(controller.entry.data)) for controller in controllers]
+    before = {item.id: (item.entity_id, item.unique_id, item.device_id, item.name, item.disabled_by) for item in registry.entities.values()}
+    await hass.async_stop(force=True)
+
+    restarted = HomeAssistant(str(tmp_path))
+    try:
+        loader.async_setup(restarted)
+        frame.async_setup(restarted)
+        device_registry.async_setup(restarted)
+        await device_registry.async_load(restarted)
+        await entity_registry.async_load(restarted)
+        restarted.auth = await auth_manager_from_config(restarted, [{"type": "homeassistant"}], [])
+        restarted.config_entries = ConfigEntries(restarted, {})
+        await restarted.config_entries.async_initialize()
+        assert await async_setup_component(restarted, "http", {"http": {"server_host": "127.0.0.1", "server_port": unused_tcp_port}})
+        await restarted.async_block_till_done()
+        for entry_id, unique_id, data in saved:
+            entry = restarted.config_entries.async_get_entry(entry_id)
+            assert entry is not None
+            assert entry.unique_id == unique_id
+            assert entry.data == data
+            if entry.state is ConfigEntryState.NOT_LOADED:
+                assert await restarted.config_entries.async_setup(entry_id)
+            assert entry.state is ConfigEntryState.LOADED
+        await restarted.async_block_till_done()
+        restored_registry = entity_registry.async_get(restarted)
+        assert {item.id: (item.entity_id, item.unique_id, item.device_id, item.name, item.disabled_by) for item in restored_registry.entities.values()} == before
+        for entry_id, _, _ in saved:
+            coordinator = restarted.config_entries.async_get_entry(entry_id).runtime_data
+            await coordinator.async_refresh()
+            assert coordinator.last_update_success
+    finally:
+        await restarted.async_stop(force=True)
 
 
 async def test_all_platforms_capabilities_and_duplicate_names_are_isolated(devices):

@@ -1,0 +1,93 @@
+{
+  "sharp": {
+    "aom": "3.15.1",
+    "archive": "3.8.9",
+    "cairo": "1.18.6",
+    "cgif": "0.5.4",
+    "exif": "0.6.26",
+    "expat": "2.8.5",
+    "ffi": "3.8.0",
+    "fontconfig": "2.18.3",
+    "freetype": "2.14.3",
+    "fribidi": "1.0.17",
+    "glib": "2.90.0",
+    "harfbuzz": "14.5.0",
+    "heif": "1.23.5",
+    "highway": "1.4.0",
+    "imagequant": "2.4.1",
+    "lcms": "2.19.1",
+    "mozjpeg": "0826579",
+    "pango": "1.58.2",
+    "pixman": "0.46.4",
+    "png": "1.6.58",
+    "proxy-libintl": "0.5",
+    "rsvg": "2.63.2",
+    "tiff": "4.7.2",
+    "uhdr": "2.0.2",
+    "vips": "8.18.7",
+    "webp": "1.6.0",
+    "xml2": "2.15.4",
+    "zlib-ng": "2.3.3",
+    "sharp": "0.35.5"
+  },
+  "sources": {
+    "icon": {
+      "file": "Icon\\SVG\\Black A Logo.svg",
+      "sha256": "a82f3e512d88111ac5846fc39499ff5bf7e807d5458cc507974b1afe8d47e4c6"
+    },
+    "dark_icon": {
+      "file": "Icon\\SVG\\White A Logo.svg",
+      "sha256": "c587bd01079d292cf0d04b0ec2df670ee56ee21737fcc236fbd345c479b192a6"
+    },
+    "logo": {
+      "file": "Logo without Tagline\\SVG\\Advatek_Logo_CMYK.svg",
+      "sha256": "06935a08820589a6372d70d6e8d0740a65f629dc0469723d9b72e7ca49a78082"
+    },
+    "dark_logo": {
+      "file": "Logo without Tagline\\SVG\\Advatek_Logo_White.svg",
+      "sha256": "015fb9b2fc30df8d4d3b63e47dc35d72757c855ad7abb3c51cfbe66e98196d4c"
+    }
+  },
+  "outputs": {
+    "icon.png": {
+      "width": 256,
+      "height": 256,
+      "sha256": "803745e44a66fde1bf7ac13b6e74c45814f28b818217837a0733f6e2ac700c5a"
+    },
+    "icon@2x.png": {
+      "width": 512,
+      "height": 512,
+      "sha256": "6f00355fd630192d0acb6a4bd9ae3a95464403b6d5cb7129ce7b12dd17435915"
+    },
+    "dark_icon.png": {
+      "width": 256,
+      "height": 256,
+      "sha256": "3c7fc03a5e8d25823ed85cc266f5c02cf17a7d9b3ae9b5e1075b0a07b95f9a25"
+    },
+    "dark_icon@2x.png": {
+      "width": 512,
+      "height": 512,
+      "sha256": "b9bd8fb2f94360e5e0a076d50e7e30fe10f3f6b20faf32901dae1a3fd9306909"
+    },
+    "logo.png": {
+      "width": 2006,
+      "height": 256,
+      "sha256": "017f29933f3498e182a124552c03202badbb8caee0dd060f19b5e212bc394e25"
+    },
+    "logo@2x.png": {
+      "width": 4012,
+      "height": 512,
+      "sha256": "ee9f12a602b7de98848853edaed925b3d956a0eed0b18189930c08d1b1b66c84"
+    },
+    "dark_logo.png": {
+      "width": 2006,
+      "height": 256,
+      "sha256": "666af8b77936f7a8986708f49423b03b535335be3c8df932ca9bea13ebbfbd80"
+    },
+    "dark_logo@2x.png": {
+      "width": 4012,
+      "height": 512,
+      "sha256": "0252b8801a844e7a831bcabacffbb0f2945e63f2023fdf41ee2b935878aaf286"
+    }
+  }
+}
