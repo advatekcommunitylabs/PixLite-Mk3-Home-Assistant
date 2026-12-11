@@ -69,7 +69,7 @@
     },
     "sensor": {
       "temperature": {
-        "name": "Temperature"
+        "name": "CPU temperature"
       },
       "cpu": {
         "name": "CPU usage"
