@@ -566,3 +566,38 @@ async def test_zero_brightness_does_not_restore_a_visible_colour(devices, operat
     await service(hass, first, "light", "turn_on", "pixels", brightness=0)
     assert hass.states.get(first.entities["pixels"]).state == "off"
     assert not any(request["req"] == "modePlayback" for request in first.requests)
+
+
+@pytest.mark.parametrize("devices", [False, True], indirect=True)
+async def test_cpu_temperature_preserves_registry_identity_and_custom_names(devices):
+    hass, controllers = devices
+    registry = entity_registry.async_get(hass)
+    for index, controller in enumerate(controllers):
+        original_id = controller.entities["temperature"]
+        record = registry.async_get(original_id)
+        record_id = record.id
+        unique_id = record.unique_id
+        assert unique_id == f"{controller.mac}_temperature"
+        assert record.original_name == "CPU temperature"
+        legacy_id = f"sensor.legacy_controller_{index}_temperature"
+        custom_name = "Roof CPU" if index else None
+        registry.async_update_entity(
+            original_id, new_entity_id=legacy_id, name=custom_name
+        )
+        controller.data["statistic"]["dev"]["temp"] = {
+            "current": -5.25, "min": -20, "max": 65
+        }
+        assert await hass.config_entries.async_reload(controller.entry.entry_id)
+        await hass.async_block_till_done()
+        restored = registry.async_get(legacy_id)
+        assert restored.id == record_id
+        assert restored.unique_id == unique_id
+        assert restored.original_name == "CPU temperature"
+        assert restored.name == custom_name
+        assert registry.async_get_entity_id("sensor", "advatek_pixlite", unique_id) == legacy_id
+        state = hass.states.get(legacy_id)
+        assert float(state.state) == -5.25
+        assert state.attributes["unit_of_measurement"] == "°C"
+        assert state.attributes["device_class"] == "temperature"
+        assert state.attributes["state_class"] == "measurement"
+        assert state.attributes["friendly_name"].endswith(custom_name or "CPU temperature")
