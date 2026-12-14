@@ -2,7 +2,9 @@
 
 Control pixel brightness, colour and existing SHOWTime playback, and monitor your PixLite Mk3 controllers locally through Home Assistant.
 
+<!-- ha-marketplace:exclude-start -->
 **[Download the beta](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.1-beta.1)** · [Installation guide](custom_components/advatek_pixlite/BETA.md) · [Community discussion](https://community.home-assistant.io/t/1034575)
+<!-- ha-marketplace:exclude-end -->
 
 ![Home Assistant dashboard connected to an A4 and E16, with independent controls and live monitoring](docs/images/two-controllers.jpg)
 
@@ -16,13 +18,19 @@ Control pixel brightness, colour and existing SHOWTime playback, and monitor you
 - **Monitoring:** temperature, voltage, current, frame rates and playback status, where supported by the controller.
 - **Multiple controllers:** separate entries and controls, with Advatek-specific HTTPS support.
 
+<!-- ha-marketplace:exclude-start -->
 ## Get started
 
 1. Download the beta ZIP and follow the [installation guide](custom_components/advatek_pixlite/BETA.md), including its backup and checksum steps.
 2. Restart Home Assistant, then open **Settings > Devices & services > Add integration > Advatek PixLite Mk3**.
 3. Enter the controller address and credentials. Add each controller separately. For Advatek HTTPS, use port **4443** and the MAC from the controller label.
+<!-- ha-marketplace:exclude-end -->
 
 Requires **PixLite Mk3 API v1.9**. Recorded verification covers HA **2026.10.2**, A4-S/E16-S and firmware **3.15.0**. See the [release notes](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.1-beta.1) for runtime requirements and verification limits.
+
+<!-- ha-marketplace:exclude-start -->
+Marketplace installation is not yet available. Use the existing manual beta and [installation guide](custom_components/advatek_pixlite/BETA.md#installation-paths). Firmware **3.15** and manual installation remain supported. [About the integration](docs/marketplace-entry.md).
+<!-- ha-marketplace:exclude-end -->
 
 <details>
 <summary>More screenshots: colour controls and the playlist browser</summary>

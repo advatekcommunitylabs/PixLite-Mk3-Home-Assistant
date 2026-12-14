@@ -129,6 +129,30 @@ async def test_reject_older_api(controller):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("firmware,minor", [("3.15.0", [0, 9]), ("3.15.1", [0, 9]), ("3.16.0", [0, 9]), ("3.16.0", [0, 10])])
+async def test_firmware_labels_do_not_select_an_unimplemented_api(controller, firmware, minor):
+    client, state = controller
+    state["minor"] = minor
+    state["version"] = {"apiVer": [{"maj": "v1", "min": minor}], "fwVer": firmware, "futureField": {"enabled": True}}
+    state["constants"] = {"dev": {"prodFamilyName": "PixLite Mk3", "prodName": "PixLite A4-S Mk3", "macAddr": "AC-DE-48-00-00-80", "futureField": "new"}, "ver": {"fw": firmware}}
+    await client.initialize()
+    assert client.constants["ver"]["fw"] == firmware
+    assert await client.read("status") == {"mode": "live"}
+    assert await client.files() == ["Loop.pl", "Rainbow.scn"]
+    assert [request["req"] for request in state["requests"]] == ["constantRead", "statusRead", "fileList"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("versions", [[{"maj": "v1", "min": [10, 10]}], [{"maj": "v2", "min": [0, 10]}]])
+async def test_incompatible_api_is_rejected_before_authenticated_requests(controller, versions):
+    client, state = controller
+    state["version"] = {"apiVer": versions, "fwVer": "3.16.0"}
+    with pytest.raises(api.UnsupportedDevice, match="Controller must support API v1.9"):
+        await client.initialize()
+    assert state["requests"] == []
+
+
+@pytest.mark.asyncio
 async def test_separate_controllers_have_separate_locks(controller):
     client, state = controller
     other = api.PixLiteClient(client.session, "example.local")
