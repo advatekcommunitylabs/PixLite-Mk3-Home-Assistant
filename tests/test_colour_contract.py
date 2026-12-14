@@ -29,8 +29,9 @@ async def colour_runtime(tmp_path):
     loader.async_setup(hass)
     device_registry.async_setup(hass)
     await device_registry.async_load(hass)
-    await entity_registry.async_load(hass)
     hass.config_entries = ConfigEntries(hass, {})
+    await hass.config_entries.async_initialize()
+    await entity_registry.async_load(hass)
     entry = ConfigEntry(
         data={},
         discovery_keys=MappingProxyType({}),

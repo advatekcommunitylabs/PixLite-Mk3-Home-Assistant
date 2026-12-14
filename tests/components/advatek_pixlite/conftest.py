@@ -48,6 +48,7 @@ def mock_client() -> Generator[MagicMock]:
         "ver": {"fw": "3.14.2", "hw": "1"},
     }
     client.initialize = AsyncMock(return_value=client.constants)
+    client.verify_identity = AsyncMock()
     client.files = AsyncMock(return_value=[])
     client.request = AsyncMock(return_value={})
     client.objects = {

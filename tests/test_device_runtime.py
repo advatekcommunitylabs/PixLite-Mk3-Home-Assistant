@@ -35,10 +35,10 @@ async def devices(tmp_path, unused_tcp_port, request, monkeypatch):
     frame.async_setup(hass)
     device_registry.async_setup(hass)
     await device_registry.async_load(hass)
-    await entity_registry.async_load(hass)
-    hass.auth = await auth_manager_from_config(hass, [{"type": "homeassistant"}], [])
     hass.config_entries = ConfigEntries(hass, {})
     await hass.config_entries.async_initialize()
+    await entity_registry.async_load(hass)
+    hass.auth = await auth_manager_from_config(hass, [{"type": "homeassistant"}], [])
     controllers = []
     runners = []
     use_ssl = getattr(request, "param", False)
@@ -360,10 +360,10 @@ async def test_saved_entries_and_preferences_survive_runtime_restart(devices, tm
         frame.async_setup(restarted)
         device_registry.async_setup(restarted)
         await device_registry.async_load(restarted)
-        await entity_registry.async_load(restarted)
-        restarted.auth = await auth_manager_from_config(restarted, [{"type": "homeassistant"}], [])
         restarted.config_entries = ConfigEntries(restarted, {})
         await restarted.config_entries.async_initialize()
+        await entity_registry.async_load(restarted)
+        restarted.auth = await auth_manager_from_config(restarted, [{"type": "homeassistant"}], [])
         assert await async_setup_component(restarted, "http", {"http": {"server_host": "127.0.0.1", "server_port": unused_tcp_port}})
         await restarted.async_block_till_done()
         for entry_id, unique_id, data in saved:
