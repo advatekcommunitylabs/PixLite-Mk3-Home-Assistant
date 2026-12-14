@@ -1,6 +1,6 @@
 # Marketplace migration verification
 
-**Fully AI-generated implementation and review.** This is a draft distribution candidate, not an installer-qualified release. The tested implementation is commit `2516ed34a070b8270ee8148887e0d8d4090410f6`, based on main `91039eaa18f5ad3069de0a55e0f1b540a3f5a5ed`. Subsequent changes only document these results. Runtime Python files, the domain, all seven platforms and saved identities remain unchanged by the migration.
+**Fully AI-generated implementation and review.** This report records the 4 December 2026 checks on commit `2516ed34a070b8270ee8148887e0d8d4090410f6`, based on main `91039eaa18f5ad3069de0a55e0f1b540a3f5a5ed`. See the [14 December installer results](../marketplace.md#installer-results-14-december-2026) for the revised candidate.
 
 ## Local checks
 
@@ -31,7 +31,7 @@ The first E16 attempt stopped on an incorrect test-harness assertion: it require
 
 Raw configurations, catalogue responses, source/runtime hashes, warnings, failed attempts, supervisor records and stopped-client evidence are retained privately. The E16 was explicitly released back to its previous consumer after verification. These results do not establish simultaneous paired operation, operating controls on 3.16.0, optical/electrical output, endurance, Linux support or resolution of the Windows cleanup deployment issue. Prior firmware 3.15 evidence remains separate.
 
-## Remaining before release
+## Checks still open on 4 December
 
 - Actual Marketplace repository-link installation on HA 2026.11 or later, initial setup, restart and update.
 - Adoption of an existing manual installation, preserving entry/device/entity IDs, custom names and disabled preferences, plus failed-install rollback.
@@ -39,4 +39,4 @@ Raw configurations, catalogue responses, source/runtime hashes, warnings, failed
 - Any further firmware 3.16.0 operating-control or optical/electrical qualification required by the release claims, under a separately authorised physical scope.
 - Human review of source and release notes, including the existing Windows runtime deployment limitation. A new reviewed release must match its tag and manifest. The old manual beta tag lacks the new installer metadata.
 
-Installer qualification could not be completed in this environment. It has HA 2026.10.2, which predates native Marketplace; attempts to provision an official 2026.11.3 runtime remained incomplete. No installer pass is claimed. GitHub Actions and automatic reviewers remain disabled. Default catalog submission and new discovery features are deferred.
+The 4 December environment used HA 2026.10.2, which predates native Marketplace. Attempts to provision 2026.11.3 were incomplete, so these checks did not exercise the native installer.

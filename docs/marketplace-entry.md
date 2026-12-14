@@ -22,7 +22,9 @@ For Home Assistant users connecting existing PixLite installations to automation
 
 Requires PixLite Mk3 API v1.9. Firmware 3.15 and manual installation remain supported. Separate A4-S and E16-S read-only HTTPS and lifecycle tests also passed on firmware 3.16.0. These tests do not establish optical output, endurance or all operating controls on that firmware.
 
-The tested Home Assistant target is 2026.10.2. Native Marketplace requires Home Assistant 2026.11 or later; installation and update through that installer have not yet been validated. Existing manual installation instructions remain available.
+We tested the integration on Home Assistant 2026.10.2 and 2026.12.2. The Marketplace installer on 2026.12.2 installed a specific development revision from GitHub and upgraded a copy of the manual beta. Installation through the public Marketplace link and updates between published versions still need testing.
+
+For now, use the [manual beta](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.1-beta.1). Native Marketplace requires Home Assistant 2026.11 or later.
 
 Use an experimental Home Assistant installation and back up its configuration. Colour and playback controls can immediately change connected lighting. The integration does not upload show content, change network addresses or provide recovery.
 

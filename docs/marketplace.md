@@ -16,18 +16,22 @@ Firmware and API versions are separate: firmware 3.16.0 introduces management AP
 
 Retain firmware 3.15 support and existing saved configurations. Future optional response fields can be ignored without accepting malformed required fields. Keep pinned Advatek certificate-chain validation, provisioned MAC verification before application data, per-entry identity checks and no automatic replay of output commands. New v1.10 features and the separate discovery proposal are outside this migration.
 
-## Release checks
+## Installer results, 14 December 2026
 
-Before publishing a Marketplace beta, record evidence for:
+The [validation revision](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/commit/59573b357991b1a3874ab49be2ca2ab020c1d95b) passed all 448 Windows tests on each of HA 2026.10.2 and 2026.12.2 using version-specific test fixtures. The [manual GitHub run](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/actions/runs/49343852581) passed all ten HACS checks and hassfest validated one integration with zero invalid entries. The development workflow is unchanged on the migration branch.
 
-- The exact tag's metadata, source-tree payload, complete translations and brand files. The manifest version and release tag must agree.
-- Native Marketplace repository-link installation on HA 2026.11 or later, initial setup, restart and update. This requires the actual installer, not just copying a folder or running the HA loader.
-- An existing manual installation moving to installer management without losing saved entries, device/entity IDs, custom names or disabled-entity preferences. Test failed-install rollback separately, with preserved backups.
-- The retained manual path on the supported HA target, and the HACS custom-repository path where supported. Do not infer native Marketplace or HACS success from a manual install.
-- Retained firmware 3.15 regression evidence and firmware 3.16.0 behavior within the proposed release claims. Separate A4/E16 read-only HTTPS and lifecycle tests passed on 4 December 2026; [their report](reviews/2026-12-04-marketplace-migration-verification.md) records the actual API ranges and preservation. Operating-control and optical/electrical claims require separate physical evidence. No firmware update is part of this migration.
-- The current Windows runtime cleanup limitation and deployment requirements in the release notes. A private test-runtime correction is not bundled with this integration.
+HA 2026.12.2 rejected normal registration because `main` lacked `hacs.json`. With the revision selected explicitly, the native Marketplace backend downloaded all 33 integration files from GitHub. Both a clean install and replacement of the manual `0.4.1-beta.1` package survived process restarts. The upgrade preserved all seven existing HA storage files. Using two simulated controllers, we verified 63 entity IDs, device and entry identities, a custom name and a disabled entity. Failed-install rollback was tested separately with local archives.
 
-Local loopback tests establish client and HA behavior against simulated controllers. They do not establish physical firmware compatibility, native installer behavior, Linux support, endurance or optical output. Do not mark the release qualified while those required checks remain open.
+The [4 December read-only checks](reviews/2026-12-04-marketplace-migration-verification.md) used physical A4-S and E16-S controllers on firmware 3.16.0. They did not test the installer, operating controls, optical output or endurance. The [Windows cleanup limitation](windows-cleanup.md) remains open. The private runtime correction is not bundled.
+
+## Customer installation checks
+
+1. Once the metadata is on `main`, use a disposable HA 2026.11 or later instance as an administrator. Accept the Marketplace warning and connect GitHub when prompted. Under **Settings > Marketplace > Add from link**, enter `https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant`. Choose **Integration** if prompted. Confirm the name, icon and description without specifying a branch or commit.
+2. Once the matching GitHub prerelease is public, enable **Pre-release** and select `v0.4.2-beta.1`. Install, restart and confirm version `0.4.2-beta.1` and controller setup. Check the tagged files against the reviewed package.
+3. Repeat on a backed-up copy of a manual installation. Confirm existing controllers appear once, saved IDs and preferences survive, and automations still resolve their entity references. Leave output-changing automations off.
+4. Test an update between two published Marketplace versions when available. Verify legacy HACS installation and migration separately. Record each result before claiming support for that route.
+
+See the [Home Assistant Marketplace instructions](https://www.home-assistant.io/integrations/marketplace/) and [prerelease guidance](https://contributors.home-assistant.io/marketplace/guides/releases/).
 
 ## Distribution policy
 
