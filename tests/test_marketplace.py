@@ -21,6 +21,11 @@ def test_source_tree_metadata_and_supported_version():
     assert not metadata.get("zip_release", False)
     assert "filename" not in metadata
     assert manifest["domain"] == COMPONENT.name
+    assert list(manifest) == [
+        "domain",
+        "name",
+        *sorted(manifest.keys() - {"domain", "name"}),
+    ]
     assert AwesomeVersion(manifest["version"]).valid
     assert manifest["config_flow"] is True
     assert manifest["issue_tracker"].startswith("https://github.com/")
