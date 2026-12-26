@@ -1,0 +1,20 @@
+name: Marketplace validation
+
+# Catalog submission requires a passing HACS action with no ignored checks.
+# Manual-only to preserve the project's existing opt-in workflow policy.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-marketplace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Marketplace validation
+        # Official action. Pinned wrapper; its upstream container is versioned as :main.
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: integration
+          comment: "false"
