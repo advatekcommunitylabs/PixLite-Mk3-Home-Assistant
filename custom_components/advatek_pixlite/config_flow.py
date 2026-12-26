@@ -81,10 +81,8 @@ class PixLiteConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     "username", default=defaults.get("username", "admin")
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=[
-                            {"value": "admin", "label": "Administrator"},
-                            {"value": "oper", "label": "Operator"},
-                        ],
+                        options=["admin", "oper"],
+                        translation_key="user_type",
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),
