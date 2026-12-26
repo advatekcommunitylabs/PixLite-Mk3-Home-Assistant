@@ -27,11 +27,22 @@ The [4 December read-only checks](reviews/2026-12-04-marketplace-migration-verif
 ## Customer installation checks
 
 1. Once the metadata is on `main`, use a disposable HA 2026.11 or later instance as an administrator. Accept the Marketplace warning and connect GitHub when prompted. Under **Settings > Marketplace > Add from link**, enter `https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant`. Choose **Integration** if prompted. Confirm the name, icon and description without specifying a branch or commit.
-2. Once the matching GitHub prerelease is public, enable **Pre-release** and select `v0.4.2-beta.1`. Install, restart and confirm version `0.4.2-beta.1` and controller setup. Check the tagged files against the reviewed package.
+2. Before publication, run the [release-target check](#release-target-check) against the exact reviewed payload and proposed target commit. Once the matching GitHub prerelease is public, select `v0.4.2-beta.1` explicitly in the version picker and opt into pre-release updates only if wanted. Install, restart and confirm version `0.4.2-beta.1` and controller setup. Check the tagged files against the reviewed package.
 3. Repeat on a backed-up copy of a manual installation. Confirm existing controllers appear once, saved IDs and preferences survive, and automations still resolve their entity references. Leave output-changing automations off.
 4. Test an update between two published Marketplace versions when available. Verify legacy HACS installation and migration separately. Record each result before claiming support for that route.
+5. After the ordinary registration, release and installation gates pass, use a fresh browser profile to test the [candidate My Home Assistant repository link](https://my.home-assistant.io/redirect/marketplace_repository/?owner=advatekcommunitylabs&repository=PixLite-Mk3-Home-Assistant&category=integration). The [official redirect registry](https://github.com/home-assistant/my.home-assistant.io/blob/main/redirect.json) defines this route from HA 2026.11. It opens the repository on the user's own HA instance, not an automatic installation. Confirm that it reaches the same repository and installable tag (including the GitHub connection step if needed). If it does not, retain **Add from link** as the documented path. Do not advertise an install button before the customer flow passes.
 
 See the [Home Assistant Marketplace instructions](https://www.home-assistant.io/integrations/marketplace/) and [prerelease guidance](https://contributors.home-assistant.io/marketplace/guides/releases/).
+
+## Release-target check
+
+A draft release can target an earlier commit while showing the same version number. Record the actual proposed target SHA from GitHub, then compare its complete installer payload with the human-reviewed revision. Use full, locally available commit SHAs rather than mutable branch names or tags. For example, this offline check compares two known historical commits:
+
+```sh
+python script/check_marketplace_release.py --reviewed 59573b357991b1a3874ab49be2ca2ab020c1d95b --target b44d0e056b009f04e6ac550a4c3f1ec94d55f5d4 --tag v0.4.2-beta.1
+```
+
+These are example verification inputs, not publication approval. The checker compares `hacs.json` and every tracked file in the integration folder, and rejects a mismatched tag or installer payload. It accepts a different commit only when those paths are unchanged. It reads local Git objects and does not create a tag, update a draft, publish, or install anything. A pass still requires reviewing the release notes, selecting the exact approved target and checking the actual published tag. Run the standalone tests with `python -m unittest discover -s tests -p test_marketplace_release.py`.
 
 ## Distribution policy
 
