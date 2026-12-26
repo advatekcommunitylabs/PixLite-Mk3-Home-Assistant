@@ -1,0 +1,184 @@
+{
+  "title": "Advatek PixLite Mk3",
+  "config": {
+    "step": {
+      "user": {
+        "title": "الاتصال بوحدة PixLite Mk3",
+        "description": "أدخل عنوان وحدة التحكم. اضبط المنفذ على 0 لاستخدام HTTP 80 أو HTTPS 4443. عند استخدام HTTPS الخاص بـ Advatek، أدخل عنوان IPv4 وعنوان MAC الموجود على الملصق. اترك عنوان MAC فارغًا فقط للتحقق التقليدي من اسم المضيف وشهادة جهة التصديق. يجب أن تكون وحدة التحكم على شبكة فرعية يمكن الوصول إليها.",
+        "data": {
+          "host": "عنوان IP أو اسم المضيف",
+          "username": "نوع المستخدم",
+          "password": "كلمة المرور",
+          "use_ssl": "استخدام HTTPS",
+          "port": "المنفذ (0 = القيمة الافتراضية للبروتوكول)",
+          "expected_mac": "عنوان MAC لوحدة التحكم (لـ Advatek HTTPS)"
+        }
+      },
+      "reconfigure": {
+        "title": "الاتصال بوحدة PixLite Mk3",
+        "description": "أدخل عنوان وحدة التحكم. اضبط المنفذ على 0 لاستخدام HTTP 80 أو HTTPS 4443. عند استخدام HTTPS الخاص بـ Advatek، أدخل عنوان IPv4 وعنوان MAC الموجود على الملصق. اترك عنوان MAC فارغًا فقط للتحقق التقليدي من اسم المضيف وشهادة جهة التصديق. يجب أن تكون وحدة التحكم على شبكة فرعية يمكن الوصول إليها.",
+        "data": {
+          "host": "عنوان IP أو اسم المضيف",
+          "username": "نوع المستخدم",
+          "password": "كلمة المرور",
+          "use_ssl": "استخدام HTTPS",
+          "port": "المنفذ (0 = القيمة الافتراضية للبروتوكول)",
+          "expected_mac": "عنوان MAC لوحدة التحكم (لـ Advatek HTTPS)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "الاتصال بوحدة PixLite Mk3",
+        "description": "أدخل عنوان وحدة التحكم. اضبط المنفذ على 0 لاستخدام HTTP 80 أو HTTPS 4443. عند استخدام HTTPS الخاص بـ Advatek، أدخل عنوان IPv4 وعنوان MAC الموجود على الملصق. اترك عنوان MAC فارغًا فقط للتحقق التقليدي من اسم المضيف وشهادة جهة التصديق. يجب أن تكون وحدة التحكم على شبكة فرعية يمكن الوصول إليها.",
+        "data": {
+          "host": "عنوان IP أو اسم المضيف",
+          "username": "نوع المستخدم",
+          "password": "كلمة المرور",
+          "use_ssl": "استخدام HTTPS",
+          "port": "المنفذ (0 = القيمة الافتراضية للبروتوكول)",
+          "expected_mac": "عنوان MAC لوحدة التحكم (لـ Advatek HTTPS)"
+        }
+      }
+    },
+    "error": {
+      "invalid_host": "أدخل عنوان IPv4 أو اسم مضيف دون بروتوكول أو مسار أو منفذ.",
+      "invalid_auth": "فشلت المصادقة. تحقق من المستخدم وكلمة المرور.",
+      "unsupported_device": "يلزم استخدام PixLite Mk3 يدعم API v1.9.",
+      "cannot_connect": "تعذر الاتصال بوحدة التحكم. تحقق من العنوان وبيانات الاعتماد والشبكة وشهادة TLS.",
+      "certificate_untrusted": "سلسلة شهادات HTTPS غير موثوقة. احصل على شهادة جهة التصديق الجذرية من Advatek واضبط الثقة بها في بيئة تشغيل Home Assistant.",
+      "certificate_identity": "هوية شهادة HTTPS لا تطابق وحدة التحكم المهيأة. طابق عنوان MAC مع الملصق.",
+      "certificate_purpose": "شهادة HTTPS غير صالحة لمصادقة خادم TLS. تواصل مع Advatek.",
+      "certificate_validity": "انتهت صلاحية شهادة HTTPS أو لم تبدأ بعد. تحقق من ساعة Home Assistant وتواصل مع Advatek.",
+      "certificate_invalid": "فشل التحقق من شهادة HTTPS. تواصل مع Advatek لإعداد الشهادة بشكل صحيح.",
+      "invalid_mac": "أدخل عنوان MAC لوحدة التحكم من الملصق، مثال: AC:DE:48:00:00:80."
+    },
+    "abort": {
+      "already_configured": "وحدة التحكم هذه مهيأة بالفعل.",
+      "wrong_device": "هذه وحدة تحكم مختلفة. أضفها كإدخال تكامل آخر.",
+      "reauth_successful": "تم تحديث المصادقة.",
+      "reconfigure_successful": "تم تحديث اتصال وحدة التحكم."
+    }
+  },
+  "entity": {
+    "number": {
+      "solid_color_w": {
+        "name": "لون ثابت W"
+      },
+      "solid_color_x": {
+        "name": "لون ثابت X"
+      },
+      "aux_intensity": {
+        "name": "شدة المنفذ الإضافي {channel}"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "درجة الحرارة"
+      },
+      "cpu": {
+        "name": "استخدام المعالج"
+      },
+      "input_rate": {
+        "name": "معدل إطارات الإدخال"
+      },
+      "output_rate": {
+        "name": "معدل إطارات الإخراج"
+      },
+      "mode": {
+        "name": "الوضع"
+      },
+      "file": {
+        "name": "ملف التشغيل"
+      },
+      "playlist_item": {
+        "name": "عنصر قائمة التشغيل"
+      },
+      "playlist_item_type": {
+        "name": "نوع عنصر قائمة التشغيل"
+      },
+      "playlist_item_file": {
+        "name": "ملف عنصر قائمة التشغيل"
+      },
+      "bank_voltage": {
+        "name": "جهد مجموعة التغذية {channel}"
+      },
+      "output_current": {
+        "name": "تيار المخرج {channel}"
+      },
+      "output_status": {
+        "name": "حالة طاقة المخرج {channel}"
+      },
+      "output_voltage": {
+        "name": "جهد المخرج {channel}"
+      }
+    },
+    "light": {
+      "pixels": {
+        "name": "البكسلات"
+      }
+    },
+    "button": {
+      "blank": {
+        "name": "إطفاء"
+      },
+      "freeze": {
+        "name": "تجميد"
+      },
+      "live": {
+        "name": "البيانات المباشرة"
+      },
+      "pause": {
+        "name": "إيقاف مؤقت"
+      },
+      "resume": {
+        "name": "تشغيل"
+      },
+      "restart": {
+        "name": "إعادة تشغيل الوضع الحالي"
+      },
+      "next": {
+        "name": "التالي"
+      },
+      "previous": {
+        "name": "السابق"
+      },
+      "refresh": {
+        "name": "تحديث ملفات SHOWTime"
+      }
+    },
+    "binary_sensor": {
+      "playback_error": {
+        "name": "خطأ التشغيل"
+      },
+      "paused": {
+        "name": "التشغيل متوقف مؤقتًا"
+      }
+    },
+    "select": {
+      "showtime": {
+        "name": "مشهد SHOWTime"
+      },
+      "playlist": {
+        "name": "قائمة تشغيل SHOWTime"
+      },
+      "palette": {
+        "name": "لون SHOWTime مسبق الضبط"
+      },
+      "intensity_priority": {
+        "name": "أولوية الشدة"
+      }
+    },
+    "media_player": {
+      "playlist_player": {
+        "name": "مشغل قوائم SHOWTime"
+      }
+    }
+  },
+  "selector": {
+    "user_type": {
+      "options": {
+        "admin": "مسؤول",
+        "oper": "مشغّل"
+      }
+    }
+  }
+}
