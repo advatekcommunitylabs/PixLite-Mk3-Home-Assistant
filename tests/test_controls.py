@@ -668,6 +668,8 @@ async def test_unexpected_file_errors_fail_update_and_require_identity_check(mod
     with pytest.raises(modules.coordinator.UpdateFailed):
         await c._async_update_data()
     assert c.files_updated == 0
+    c._verify_identity.assert_awaited_once_with()
+    c._verify_identity.reset_mock()
     client.files.side_effect = None
     client.files.return_value = []
     await c._async_update_data()
