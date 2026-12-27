@@ -22,7 +22,9 @@ class PixLiteEntity(CoordinatorEntity[PixLiteCoordinator]):
         client = coordinator.client
         self._attr_unique_id = f"{client.unique_id}_{key}"
         if name is not None:
-            self._attr_name = name
+            # Static entity keys are stable; names come from translations/en.json.
+            # Dynamic names set their own translation key and placeholders.
+            self._attr_translation_key = key
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, client.unique_id)},
             manufacturer="Advatek Lighting",

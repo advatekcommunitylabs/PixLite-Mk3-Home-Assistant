@@ -40,16 +40,21 @@ class PixLiteCoordinator(DataUpdateCoordinator):
                 config_paths.append("auxPort.mode")
             stats = await self.client.read("statistic", statistic_paths)
             config = await self.client.read("config", config_paths)
-            if time.monotonic() - self.files_updated >= 60:
+            files = self.files
+            files_updated = self.files_updated
+            if time.monotonic() - files_updated >= 60:
                 try:
-                    self.files = await self.client.files()
-                    self.files_updated = time.monotonic()
+                    files = await self.client.files()
+                    files_updated = time.monotonic()
                 except PixLiteError as err:
                     if err.code == 14:  # No SD card: monitoring still works.
-                        self.files = []
+                        files = []
                     elif err.code != 10:  # Recording/formatting can prohibit listing.
                         raise
-                    self.files_updated = time.monotonic()
+                    files_updated = time.monotonic()
+            await self._verify_identity()
+            self.files = files
+            self.files_updated = files_updated
             return {
                 "status": status,
                 "statistic": stats,

@@ -1,18 +1,36 @@
-# PixLite Mk3 beta installation and feedback
+# PixLite Mk3 installation and feedback
 
-This custom integration connects Home Assistant to Advatek PixLite Mk3 controllers. It lets Home Assistant users monitor controller health and automate pixel brightness, colour and existing Showtime playback. Advatek Assistant and SHOWTime remain the tools for commissioning controllers and creating/managing show content.
+This custom integration connects Home Assistant to Advatek PixLite Mk3 controllers. It lets Home Assistant users monitor controller health and automate pixel brightness, colour and existing SHOWTime playback. Advatek Assistant and SHOWTime remain the tools for commissioning controllers and creating/managing show content.
 
-## Install
+## Installation paths
 
-1. Back up your Home Assistant configuration. This beta is not a Core integration or Marketplace listing.
-2. Download `advatek_pixlite-0.4.1-beta.1.zip` and `SHA256SUMS-v0.4.1-beta.1.txt` from the same GitHub prerelease. Verify the ZIP SHA-256 before extraction.
-3. Extract only `custom_components/advatek_pixlite` into your HA configuration directory. The resulting path is `/config/custom_components/advatek_pixlite/manifest.json`. Preserve your existing integration folder as a backup if upgrading; do not install two copies of the same domain.
-4. Restart Home Assistant. Open Settings > Devices & services > Add integration > Advatek PixLite Mk3.
-5. Enter the controller address, enabled Administrator or Operator user, and its existing password. Add each controller separately.
-6. For Advatek HTTPS, choose HTTPS and enter the controller's Ethernet MAC from its label, independently of discovery or API output. The default port is 4443. HTTP defaults to 80. A port value of 0 clears an override and uses the selected protocol's default. Do not bypass a certificate or identity refusal.
-7. The controller API address must be reachable from the Home Assistant host. For a simple local installation, use addresses in the same subnet. Discovery, IP changes and recovery are not provided by this beta.
+Manual installation remains supported on the tested Home Assistant 2026.10.2 target. Native Marketplace starts with Home Assistant 2026.11; that does not change this integration's minimum version. Existing HACS users can retain their custom-repository installation. Do not let two installers manage the same folder.
 
-The tested HA target is 2026.10.2. Newer/older versions and supported Linux deployments have not been qualified by this project. Prior physical tests used A4-S/E16-S firmware 3.15.0 on Windows with a private runtime cleanup correction that is not included here. Read the release limitations before testing.
+### Marketplace on Home Assistant 2026.11 or later
+
+1. Back up Home Assistant. If upgrading, keep a copy of the entire integration folder outside `custom_components`.
+2. As an administrator, open **Settings > Marketplace** and connect GitHub. Choose **Add from link** and paste `https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant`. Select **Integration** if prompted.
+3. Select the published release matching this guide (`v0.4.2`) and install it. If unavailable, use a published version with its matching instructions.
+4. Restart Home Assistant. For upgrades, keep the existing entries. If the installer refuses to take over an existing folder, keep your working installation and use the manual route.
+
+On older Home Assistant versions with HACS, use the same URL under **Custom repositories** and select **Integration**. Migration from legacy HACS to native Marketplace still needs separate verification.
+
+### Manual installation
+
+1. Back up Home Assistant and your current integration folder.
+2. Download **Source code (zip)** from the [GitHub release](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.2).
+3. Inside the extracted repository, copy only `custom_components/advatek_pixlite` into your configuration directory under `custom_components`. Replace the entire folder when upgrading. Check that `/config/custom_components/advatek_pixlite/manifest.json` contains version `0.4.2`. Keep `_client`, `translations` and `brand` together with it.
+4. Restart Home Assistant.
+
+### Add a controller
+
+1. Open **Settings > Devices & services > Add integration > Advatek PixLite Mk3**.
+2. Enter the reachable controller address and existing Operator or Administrator credentials. Add each controller separately. On a simple network, use the same subnet as the Home Assistant host.
+3. For Advatek HTTPS, use port **4443** and enter the Ethernet MAC from the controller label. Stop if certificate or identity verification fails. HTTP defaults to port 80. A port of 0 clears a saved override.
+
+### Compatibility
+
+Firmware 3.15 remains supported. The integration uses `/v1.9/` when the controller advertises that API version. Read-only HTTPS checks on A4-S and E16-S controllers covered firmware 3.16.0 and 4.0.0 in separate sessions. They covered setup, polling, reload and unload. They did not measure optical output or endurance. Earlier Windows checks on 3.15.0 used a private Python cleanup change that is not bundled here. Linux and updates between published Marketplace versions have not been verified.
 
 ## Controls
 
@@ -22,13 +40,15 @@ Optional diagnostic sensors and raw W/X number entities can be enabled from enti
 
 ## Roll back or remove
 
-Remove the integration entries from Settings > Devices & services to stop HA polling. To roll back, restore your preserved earlier integration folder and HA configuration backup, then restart HA. To uninstall, use HA's normal integration removal and file-management process. Removing this integration does not remove scene/playlist files or controller configuration.
+For an update or a change of installer, retain your integration entries, domain `advatek_pixlite` and HA configuration. Back up the entire existing integration folder outside `custom_components`, replace it with the complete reviewed version, and restart HA. Do not merge old and new files or leave another copy in `custom_components`. Entry, device and entity identities are based on the saved configuration and controller MAC, not the installer.
+
+If an update fails, restore your preserved earlier integration folder and HA configuration backup, then restart HA. If using an installer, also restore its recorded version through its supported rollback flow. Do not remove entries as an upgrade step. To uninstall, remove entries from Settings > Devices & services to stop polling and use your installer's normal removal process. Removing this integration does not remove scene/playlist files or controller configuration.
 
 ## Report a finding
 
 Use the GitHub issue tracker linked in the release. Include:
 
-- Version 0.4.1-beta.1 and runtime base commit 8303f8f. The release tag also includes the beta version metadata, documentation and Apache 2.0 licence.
+- Installed integration version from `manifest.json`, release tag or exact source commit, and manual/HACS/Marketplace installation route.
 - HA/Python version, controller model and firmware, HTTP/HTTPS and whether one or several entries were loaded.
 - Minimal steps, expected/actual behavior and relevant redacted errors.
 - Whether a peer controller was affected and whether the issue concerns monitoring or an operating command.

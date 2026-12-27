@@ -2,6 +2,7 @@
 
 import asyncio
 from copy import deepcopy
+import time
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -11,7 +12,7 @@ import pytest_asyncio
 
 from homeassistant import loader
 from homeassistant.auth import auth_manager_from_config
-from homeassistant.config_entries import ConfigEntries
+from homeassistant.config_entries import ConfigEntries, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry, entity_registry, frame
@@ -35,10 +36,10 @@ async def devices(tmp_path, unused_tcp_port, request, monkeypatch):
     frame.async_setup(hass)
     device_registry.async_setup(hass)
     await device_registry.async_load(hass)
-    await entity_registry.async_load(hass)
-    hass.auth = await auth_manager_from_config(hass, [{"type": "homeassistant"}], [])
     hass.config_entries = ConfigEntries(hass, {})
     await hass.config_entries.async_initialize()
+    await entity_registry.async_load(hass)
+    hass.auth = await auth_manager_from_config(hass, [{"type": "homeassistant"}], [])
     controllers = []
     runners = []
     use_ssl = getattr(request, "param", False)
@@ -109,12 +110,14 @@ async def devices(tmp_path, unused_tcp_port, request, monkeypatch):
 
         async def handler(request, controller=controller):
             if request.method == "GET":
+                assert request.path == "/ver"
                 return web.json_response(
                     {
                         "resp": "version",
                         "result": controller.version,
                     }
                 )
+            assert request.path == "/v1.9/"
             assert request.query["user"] == "oper"
             body = await request.json()
             controller.requests.append(deepcopy(body))
@@ -307,6 +310,82 @@ async def test_https_platforms_controls_reload_and_reconfigure(devices):
     assert peer.last_update_success
 
 
+@pytest.mark.parametrize("devices", [True], indirect=True)
+async def test_newer_minor_reload_retains_entries_and_registry_preferences(devices):
+    hass, controllers = devices
+    registry = entity_registry.async_get(hass)
+    pixel = controllers[0].entities["pixels"]
+    registry.async_update_entity(pixel, name="Patio pixels", disabled_by=entity_registry.RegistryEntryDisabler.USER)
+    await hass.async_block_till_done()
+
+    def snapshot():
+        return {
+            item.id: (item.entity_id, item.unique_id, item.device_id, item.name, item.disabled_by)
+            for controller in controllers
+            for item in entity_registry.async_entries_for_config_entry(registry, controller.entry.entry_id)
+        }
+
+    before = snapshot()
+    saved = [(controller.entry.entry_id, controller.entry.unique_id, dict(controller.entry.data)) for controller in controllers]
+    for controller in controllers:
+        controller.version.update(apiVer=[{"maj": "v1", "min": [0, 10]}], fwVer="3.16.0", futureField={"enabled": True})
+        controller.data["constant"]["ver"]["fw"] = "3.16.0"
+        controller.data["status"]["futureField"] = {"enabled": True}
+        controller.data["config"]["futureField"] = {"enabled": True}
+        peer = next(other for other in controllers if other is not controller)
+        peer_coordinator = peer.entry.runtime_data
+        assert await hass.config_entries.async_reload(controller.entry.entry_id)
+        await hass.async_block_till_done()
+        assert peer.entry.runtime_data is peer_coordinator
+        await peer_coordinator.async_refresh()
+        assert peer_coordinator.last_update_success
+        assert controller.entry.runtime_data.last_update_success
+        assert controller.entry.runtime_data.client.constants["ver"]["fw"] == "3.16.0"
+    assert saved == [(controller.entry.entry_id, controller.entry.unique_id, dict(controller.entry.data)) for controller in controllers]
+    assert snapshot() == before
+
+
+@pytest.mark.parametrize("devices", [True], indirect=True)
+async def test_saved_entries_and_preferences_survive_runtime_restart(devices, tmp_path, unused_tcp_port):
+    hass, controllers = devices
+    registry = entity_registry.async_get(hass)
+    pixel = controllers[0].entities["pixels"]
+    registry.async_update_entity(pixel, name="Patio pixels", disabled_by=entity_registry.RegistryEntryDisabler.USER)
+    saved = [(controller.entry.entry_id, controller.entry.unique_id, dict(controller.entry.data)) for controller in controllers]
+    before = {item.id: (item.entity_id, item.unique_id, item.device_id, item.name, item.disabled_by) for item in registry.entities.values()}
+    await hass.async_stop(force=True)
+
+    restarted = HomeAssistant(str(tmp_path))
+    try:
+        loader.async_setup(restarted)
+        frame.async_setup(restarted)
+        device_registry.async_setup(restarted)
+        await device_registry.async_load(restarted)
+        restarted.config_entries = ConfigEntries(restarted, {})
+        await restarted.config_entries.async_initialize()
+        await entity_registry.async_load(restarted)
+        restarted.auth = await auth_manager_from_config(restarted, [{"type": "homeassistant"}], [])
+        assert await async_setup_component(restarted, "http", {"http": {"server_host": "127.0.0.1", "server_port": unused_tcp_port}})
+        await restarted.async_block_till_done()
+        for entry_id, unique_id, data in saved:
+            entry = restarted.config_entries.async_get_entry(entry_id)
+            assert entry is not None
+            assert entry.unique_id == unique_id
+            assert entry.data == data
+            if entry.state is ConfigEntryState.NOT_LOADED:
+                assert await restarted.config_entries.async_setup(entry_id)
+            assert entry.state is ConfigEntryState.LOADED
+        await restarted.async_block_till_done()
+        restored_registry = entity_registry.async_get(restarted)
+        assert {item.id: (item.entity_id, item.unique_id, item.device_id, item.name, item.disabled_by) for item in restored_registry.entities.values()} == before
+        for entry_id, _, _ in saved:
+            coordinator = restarted.config_entries.async_get_entry(entry_id).runtime_data
+            await coordinator.async_refresh()
+            assert coordinator.last_update_success
+    finally:
+        await restarted.async_stop(force=True)
+
+
 async def test_all_platforms_capabilities_and_duplicate_names_are_isolated(devices):
     hass, (a4, e16) = devices
     assert set(a4.entities.values()).isdisjoint(e16.entities.values())
@@ -425,9 +504,12 @@ async def test_handled_file_errors_observe_the_file_polling_interval(devices, co
     hass, (first, second) = devices
     first.file_error = code
     coordinator = first.entry.runtime_data
-    coordinator.files_updated = 0
+    before = list(coordinator.files)
+    assert before
+    coordinator.files_updated = time.monotonic() - 61
     first.requests.clear()
     await coordinator.async_refresh()
+    assert coordinator.files == (before if code == 10 else [])
     await coordinator.async_refresh()
     assert sum(request["req"] == "fileList" for request in first.requests) == 1
     assert coordinator.last_update_success
@@ -566,3 +648,121 @@ async def test_zero_brightness_does_not_restore_a_visible_colour(devices, operat
     await service(hass, first, "light", "turn_on", "pixels", brightness=0)
     assert hass.states.get(first.entities["pixels"]).state == "off"
     assert not any(request["req"] == "modePlayback" for request in first.requests)
+
+
+@pytest.mark.parametrize("devices", [False, True], indirect=True, ids=["http", "https"])
+@pytest.mark.parametrize(
+    ("stage", "file_error"),
+    [
+        ("status", None),
+        ("statistic", None),
+        ("config", None),
+        ("files", None),
+        ("cached", None),
+        ("config", 10),
+        ("config", 14),
+    ],
+)
+async def test_poll_replacement_rejects_snapshot_and_preserves_files(
+    devices, stage, file_error
+):
+    hass, (first, second) = devices
+    coordinator = first.entry.runtime_data
+    snapshot = deepcopy(coordinator.data)
+    before = list(coordinator.files)
+    first.file_error = file_error
+    coordinator.files_updated = time.monotonic() - (0 if stage == "cached" else 61)
+    before_updated = coordinator.files_updated
+    client = coordinator.client
+    read, files = client.read, client.files
+
+    def replace_controller():
+        first.data["constant"]["dev"]["macAddr"] = second.mac
+        first.files[:] = ["Replacement.scn"]
+        first.data["statistic"]["dev"]["temp"]["current"] = 99
+
+    async def read_then_replace(name, paths=None):
+        result = await read(name, paths)
+        if name == ("status" if stage == "cached" else stage):
+            replace_controller()
+        return result
+
+    async def files_then_replace():
+        result = await files()
+        if stage == "files":
+            replace_controller()
+        return result
+
+    first.requests.clear()
+    with (
+        patch.object(client, "read", side_effect=read_then_replace),
+        patch.object(client, "files", side_effect=files_then_replace),
+    ):
+        await coordinator.async_refresh()
+    assert not coordinator.last_update_success
+    assert coordinator.data == snapshot
+    assert coordinator.files == before
+    assert coordinator.files_updated == before_updated
+    assert hass.states.get(first.entities["temperature"]).state == "unavailable"
+    requests = [request["req"] for request in first.requests]
+    assert requests.count("fileList") == (0 if stage == "cached" else 1)
+    assert requests[0] == requests[-1] == "constantRead"
+    assert requests.count("constantRead") == 2
+    await second.entry.runtime_data.async_refresh()
+    assert float(hass.states.get(second.entities["temperature"]).state) == 31
+
+    first.data["constant"]["dev"]["macAddr"] = first.mac
+    first.data["statistic"]["dev"]["temp"]["current"] = 21
+    first.file_error = None
+    first.files[:] = ["Restored.scn"]
+    if stage == "cached":
+        coordinator.files_updated -= 61
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success
+    assert coordinator.files == ["Restored.scn"]
+    assert float(hass.states.get(first.entities["temperature"]).state) == 21
+
+
+@pytest.mark.parametrize("failure", ["cancel", "file_error"])
+async def test_interrupted_poll_discards_files_and_releases_lock(devices, failure):
+    _, (first, second) = devices
+    coordinator = first.entry.runtime_data
+    before = list(coordinator.files)
+    snapshot = deepcopy(coordinator.data)
+    coordinator.files_updated = expired = time.monotonic() - 61
+    first.files[:] = ["Changed.scn"]
+    first.requests.clear()
+
+    if failure == "cancel":
+        verify = coordinator.client.verify_identity
+        pending = asyncio.Event()
+
+        async def pause_final_check(expected_id):
+            if any(req["req"] == "fileList" for req in first.requests):
+                pending.set()
+                await asyncio.Event().wait()
+            await verify(expected_id)
+
+        with patch.object(coordinator.client, "verify_identity", pause_final_check):
+            task = asyncio.create_task(coordinator._async_update_data())
+            try:
+                await asyncio.wait_for(pending.wait(), timeout=5)
+            finally:
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+    else:
+        first.file_error = 99
+        await coordinator.async_refresh()
+        assert not coordinator.last_update_success
+        first.file_error = None
+
+    assert not coordinator.control_lock.locked()
+    assert coordinator.data == snapshot
+    assert coordinator.files == before
+    assert coordinator.files_updated == expired
+    await coordinator.async_refresh()
+    assert coordinator.last_update_success
+    assert coordinator.files == ["Changed.scn"]
+    assert coordinator.files_updated > expired
+    assert second.entry.runtime_data.last_update_success

@@ -62,6 +62,7 @@ async def file_runtime(colour_runtime, unused_tcp_port):
             entity_namespace=None,
         )
         platform.config_entry = coordinator.config_entry
+        await platform.platform_data.async_load_translations()
         platforms.append(platform)
         for index, entity in enumerate(items):
             entity.entity_id = f"{domain}.file_display_{index}"
