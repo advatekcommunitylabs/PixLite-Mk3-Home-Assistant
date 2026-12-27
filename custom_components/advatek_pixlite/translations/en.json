@@ -65,6 +65,9 @@
       },
       "solid_color_x": {
         "name": "Solid colour X"
+      },
+      "aux_intensity": {
+        "name": "Aux {channel} intensity"
       }
     },
     "sensor": {
@@ -106,6 +109,75 @@
       },
       "output_voltage": {
         "name": "Output {channel} voltage"
+      }
+    },
+    "light": {
+      "pixels": {
+        "name": "Pixels"
+      }
+    },
+    "button": {
+      "blank": {
+        "name": "Blank"
+      },
+      "freeze": {
+        "name": "Freeze"
+      },
+      "live": {
+        "name": "Live Data"
+      },
+      "pause": {
+        "name": "Pause"
+      },
+      "resume": {
+        "name": "Play"
+      },
+      "restart": {
+        "name": "Restart current mode"
+      },
+      "next": {
+        "name": "Next"
+      },
+      "previous": {
+        "name": "Previous"
+      },
+      "refresh": {
+        "name": "Refresh Showtime files"
+      }
+    },
+    "binary_sensor": {
+      "playback_error": {
+        "name": "Playback error"
+      },
+      "paused": {
+        "name": "Playback paused"
+      }
+    },
+    "select": {
+      "showtime": {
+        "name": "Showtime scene"
+      },
+      "playlist": {
+        "name": "Showtime playlist"
+      },
+      "palette": {
+        "name": "Showtime colour preset"
+      },
+      "intensity_priority": {
+        "name": "Intensity priority"
+      }
+    },
+    "media_player": {
+      "playlist_player": {
+        "name": "Showtime playlist player"
+      }
+    }
+  },
+  "selector": {
+    "user_type": {
+      "options": {
+        "admin": "Administrator",
+        "oper": "Operator"
       }
     }
   }
