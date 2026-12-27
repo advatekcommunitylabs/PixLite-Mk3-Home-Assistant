@@ -66,7 +66,14 @@ class PixLiteConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if entry:
                     if entry.unique_id != client.unique_id:
                         return self.async_abort(reason="wrong_device")
-                    return self.async_update_reload_and_abort(entry, data_updates=data)
+                    reason = (
+                        "reauth_successful"
+                        if step == "reauth_confirm"
+                        else "reconfigure_successful"
+                    )
+                    return self.async_update_reload_and_abort(
+                        entry, data_updates=data, reason=reason
+                    )
                 self._abort_if_unique_id_configured()
                 title = (
                     client.version.get("nickname")
@@ -81,10 +88,8 @@ class PixLiteConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     "username", default=defaults.get("username", "admin")
                 ): selector.SelectSelector(
                     selector.SelectSelectorConfig(
-                        options=[
-                            {"value": "admin", "label": "Administrator"},
-                            {"value": "oper", "label": "Operator"},
-                        ],
+                        options=["admin", "oper"],
+                        translation_key="user_type",
                         mode=selector.SelectSelectorMode.DROPDOWN,
                     )
                 ),

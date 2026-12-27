@@ -111,7 +111,9 @@ class AuxIntensity(PixLiteEntity, NumberEntity):
     _attr_icon = "mdi:brightness-percent"
 
     def __init__(self, coordinator, port):
-        super().__init__(coordinator, f"aux_{port}_intensity", f"Aux {port} intensity")
+        super().__init__(coordinator, f"aux_{port}_intensity", None)
+        self._attr_translation_key = "aux_intensity"
+        self._attr_translation_placeholders = {"channel": str(port)}
         self.port = port
 
     @property
