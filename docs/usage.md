@@ -1,14 +1,14 @@
 # Detailed usage and verification
 
-**Community beta:** [download the 0.4.1-beta.1 prerelease](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.1-beta.1). Read the [beta installation and feedback guide](../custom_components/advatek_pixlite/BETA.md) before testing. This is an experimental custom integration, not a Home Assistant Core integration or Marketplace listing. Licensed under [Apache 2.0](../LICENSE).
+**Community Labs integration:** [download the latest published release](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/latest). Find Advatek PixLite Mk3 in the default Home Assistant Marketplace catalogue on Home Assistant 2026.11 or later. Read the [installation and feedback guide](../custom_components/advatek_pixlite/BETA.md). This remains an experimental custom integration, not a Home Assistant Core integration or production-qualified release. Licensed under [Apache 2.0](../LICENSE).
 
-The implementation and release review are AI-generated. Human review and maintenance remain required. The verified target is HA 2026.10.2 with A4-S/E16-S firmware 3.15.0; prior Windows runs used an isolated cleanup correction that is not shipped here. Linux, HA 2026.11, other models/firmware and endurance remain unqualified. GitHub Actions is disabled.
+The implementation and release review are AI-generated. Human review and maintenance remain required. Read-only HTTPS checks on A4-S and E16-S controllers covered firmware 3.16.0 and 4.0.0 in separate sessions. Earlier Windows checks on firmware 3.15.0 used a private Python cleanup correction that is not shipped here. A fresh default Marketplace installation of v0.4.2 and restart passed on Linux with Home Assistant 2026.12.3, without a GitHub connection. That installation check did not exercise controller pairing or operating controls. See the installation guide for verification scope; optical output, endurance and untested combinations remain unqualified.
 
-Local custom integration, version 0.4.1-beta.1. Add one entry per controller; controllers have independent connections and polling. Device and entity IDs use the controller MAC address, so names and IP addresses can change without creating new entities.
+Local custom integration. Add one entry per controller; controllers have independent connections and polling. Device and entity IDs use the controller MAC address, so names and IP addresses can change without creating new entities.
 
 ## Install
 
-1. Copy `custom_components/advatek_pixlite` into your Home Assistant configuration directory, resulting in `/config/custom_components/advatek_pixlite/manifest.json`.
+1. On Home Assistant 2026.11 or later, open **Settings > Marketplace**, search for **Advatek PixLite Mk3** and choose **Install**. On Home Assistant 2026.10.2, use HACS or copy the complete published `custom_components/advatek_pixlite` folder into the configuration directory, resulting in `/config/custom_components/advatek_pixlite/manifest.json`. Back up before any update and retain existing entries.
 2. Restart Home Assistant.
 3. Open **Settings > Devices & services > Add integration > Advatek PixLite Mk3**.
 4. Enter the controller address, user (Administrator or enabled Operator) and password. An empty password is supported. HTTP defaults to 80; HTTPS defaults to 4443. Set port to 0 to use these defaults or clear a saved override. For Advatek HTTPS, enter its IPv4 address and the controller MAC from its label. Confirm that the address is on a reachable subnet. Existing entries can enable this through Reconfigure.
@@ -146,9 +146,9 @@ python -m pytest tests/test_api.py tests/test_controls.py -q
 python -m compileall -q custom_components
 ```
 
-Run the plugin-based HA suites separately from tests that replace HA interfaces, using the current target versions in `requirements-test-ha.txt`. PR #1's recorded HA 2025.1.1 results are historical evidence, not compatibility evidence for this branch. The retained workflow is manual-only, repository Actions stays disabled, and no CI run is authorised by these instructions.
+Run the plugin-based HA suites separately from tests that replace HA interfaces, using the current target versions in `requirements-test-ha.txt`. PR #1's recorded HA 2025.1.1 results are historical evidence, not compatibility evidence for this branch. The retained GitHub Actions workflows are manual-only and must be dispatched explicitly. These instructions do not authorise a CI run.
 
-Paired A4-S/E16-S operating and read-only HTTPS results are recorded with their exact revisions in [the per-device audit](per-device-audit.md) and [reconciled client verification](reviews/2026-10-26-reconciled-client-verification.md). The [merge reconciliation](reviews/2026-10-27-pr2-merge-reconciliation.md) records whether the production files still match that tested source. Supported deployment of the Windows cleanup correction and human release review remain open; this development preview is not a Core release or quality-tier qualification.
+Paired A4-S/E16-S operating and read-only HTTPS results are recorded with their exact revisions in [the per-device audit](per-device-audit.md) and [reconciled client verification](reviews/2026-10-26-reconciled-client-verification.md). The [merge reconciliation](reviews/2026-10-27-pr2-merge-reconciliation.md) records whether the production files still match that tested source. The historical Windows cleanup correction is not bundled here; these receipts are scoped to the exact revisions and environments they identify. Community Labs distribution does not constitute a Core release, quality-tier qualification or production certification.
 
 ## References
 
