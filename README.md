@@ -3,6 +3,8 @@
 Control pixel brightness, colour and existing SHOWTime playback, and monitor your PixLite Mk3 controllers locally through Home Assistant.
 
 <!-- ha-marketplace:exclude-start -->
+[![Open Advatek PixLite Mk3 in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=advatekcommunitylabs&repository=PixLite-Mk3-Home-Assistant&category=integration)
+
 **[Download v0.4.2](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.2)** · [Installation guide](custom_components/advatek_pixlite/BETA.md) · [Community discussion](https://community.home-assistant.io/t/1034575)
 <!-- ha-marketplace:exclude-end -->
 
@@ -21,9 +23,11 @@ Control pixel brightness, colour and existing SHOWTime playback, and monitor you
 <!-- ha-marketplace:exclude-start -->
 ## Get started
 
-1. In Home Assistant 2026.11 or later, open **Settings > Marketplace > Add from link** and enter `https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant`. See the [installation guide](custom_components/advatek_pixlite/BETA.md) for backups and manual installation.
-2. Restart Home Assistant, then open **Settings > Devices & services > Add integration > Advatek PixLite Mk3**.
+1. In Home Assistant 2026.11 or later, open **Settings > Marketplace**, search for **Advatek PixLite Mk3** and select **Install**. The integration is included in the default catalogue, so you do not need to add a custom repository or connect a GitHub account.
+2. Restart Home Assistant, then open **Settings > Devices & services > Add integration > Advatek PixLite Mk3** (or [add the integration](https://my.home-assistant.io/redirect/config_flow_start/?domain=advatek_pixlite)).
 3. Enter the controller address and credentials. Add each controller separately. For Advatek HTTPS, use port **4443** and the MAC from the controller label.
+
+Using HACS on Home Assistant 2026.10.2? Search for **Advatek PixLite Mk3** in HACS, or use the same badge above. For backups and manual installation, see the [installation guide](custom_components/advatek_pixlite/BETA.md).
 <!-- ha-marketplace:exclude-end -->
 
 Requires **PixLite Mk3 API v1.9** and **Home Assistant 2026.10.2** or later. Firmware 3.15 and manual installation remain supported. Read-only checks on A4-S and E16-S controllers covered HTTPS setup, polling and reload on firmware 4.0.0.
