@@ -22,9 +22,9 @@ For Home Assistant users connecting existing PixLite installations to automation
 
 Requires PixLite Mk3 API v1.9. Firmware 3.15 and manual installation remain supported. Separate A4-S and E16-S read-only HTTPS and lifecycle tests also passed on firmware 3.16.0 and 4.0.0. These tests do not establish optical output, endurance or all operating controls on that firmware.
 
-We tested the integration on Home Assistant 2026.10.2 and 2026.12.2. The Marketplace installer on 2026.12.2 installed a specific development revision from GitHub and upgraded a copy of the manual beta. Installation through the public Marketplace link and updates between published versions still need testing.
+We tested the integration on Home Assistant 2026.10.2 and 2026.12.2. The Marketplace installer on 2026.12.2 installed a specific development revision from GitHub and upgraded a copy of the manual beta. On 29 December 2026, a fresh v0.4.2 installation from the default public Marketplace catalogue and restart passed on Home Assistant 2026.12.3 (Linux), without a GitHub connection. This was an installation check only; controller pairing and operating controls on that instance, and updates between published versions, remain unverified.
 
-Use **Settings > Marketplace > Add from link** on Home Assistant 2026.11 or later. See the [installation guide](../custom_components/advatek_pixlite/BETA.md) for manual installation on 2026.10.2 or later.
+On Home Assistant 2026.11 or later, find **Advatek PixLite Mk3** under **Settings > Marketplace** and select **Install**. The integration is included in the default catalogue; a custom repository and GitHub connection are not needed. Restart Home Assistant, then add the integration in **Settings > Devices & services**. See the [installation guide](../custom_components/advatek_pixlite/BETA.md) for manual installation on 2026.10.2 or later.
 
 Use an experimental Home Assistant installation and back up its configuration. Colour and playback controls can immediately change connected lighting. The integration does not upload show content, change network addresses or provide recovery.
 

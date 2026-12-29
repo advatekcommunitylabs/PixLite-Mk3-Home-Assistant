@@ -9,11 +9,11 @@ Manual installation remains supported on the tested Home Assistant 2026.10.2 tar
 ### Marketplace on Home Assistant 2026.11 or later
 
 1. Back up Home Assistant. If upgrading, keep a copy of the entire integration folder outside `custom_components`.
-2. As an administrator, open **Settings > Marketplace** and connect GitHub. Choose **Add from link** and paste `https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant`. Select **Integration** if prompted.
+2. As an administrator, open **Settings > Marketplace**, search for **Advatek PixLite Mk3** and open its listing. The integration is included in the default catalogue; a custom repository and GitHub connection are not needed.
 3. Select the published release matching this guide (`v0.4.2`) and install it. If unavailable, use a published version with its matching instructions.
 4. Restart Home Assistant. For upgrades, keep the existing entries. If the installer refuses to take over an existing folder, keep your working installation and use the manual route.
 
-On older Home Assistant versions with HACS, use the same URL under **Custom repositories** and select **Integration**. Migration from legacy HACS to native Marketplace still needs separate verification.
+On Home Assistant 2026.10.2 with HACS, search for **Advatek PixLite Mk3** in HACS. Existing custom-repository installations can be retained. If the repository has not appeared in your catalogue, use the manual installation route below. Migration from legacy HACS to native Marketplace still needs separate verification.
 
 ### Manual installation
 
@@ -30,7 +30,7 @@ On older Home Assistant versions with HACS, use the same URL under **Custom repo
 
 ### Compatibility
 
-Firmware 3.15 remains supported. The integration uses `/v1.9/` when the controller advertises that API version. Read-only HTTPS checks on A4-S and E16-S controllers covered firmware 3.16.0 and 4.0.0 in separate sessions. They covered setup, polling, reload and unload. They did not measure optical output or endurance. Earlier Windows checks on 3.15.0 used a private Python cleanup change that is not bundled here. Linux and updates between published Marketplace versions have not been verified.
+Firmware 3.15 remains supported. The integration uses `/v1.9/` when the controller advertises that API version. Read-only HTTPS checks on A4-S and E16-S controllers covered firmware 3.16.0 and 4.0.0 in separate sessions. They covered setup, polling, reload and unload. They did not measure optical output or endurance. Earlier Windows checks on 3.15.0 used a private Python cleanup change that is not bundled here. On 29 December 2026, a fresh default Marketplace catalogue installation of v0.4.2 and restart passed on Linux with Home Assistant 2026.12.3, without connecting GitHub. This was an installation check only; controller pairing and operating controls on that instance, and updates between published Marketplace versions, remain unverified.
 
 ## Controls
 
