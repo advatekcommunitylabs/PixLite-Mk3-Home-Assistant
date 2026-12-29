@@ -10,7 +10,7 @@ Manual installation remains supported on the tested Home Assistant 2026.10.2 tar
 
 1. Back up Home Assistant. If upgrading, keep a copy of the entire integration folder outside `custom_components`.
 2. As an administrator, open **Settings > Marketplace**, search for **Advatek PixLite Mk3** and open its listing. The integration is included in the default catalogue; a custom repository and GitHub connection are not needed.
-3. Select the published release matching this guide (`v0.4.2`) and install it. If unavailable, use a published version with its matching instructions.
+3. Select the latest published release. This guide accompanies version `1.0.0`; if that version is not yet published, use a published version with its matching instructions.
 4. Restart Home Assistant. For upgrades, keep the existing entries. If the installer refuses to take over an existing folder, keep your working installation and use the manual route.
 
 On Home Assistant 2026.10.2 with HACS, search for **Advatek PixLite Mk3** in HACS. Existing custom-repository installations can be retained. If the repository has not appeared in your catalogue, use the manual installation route below. Migration from legacy HACS to native Marketplace still needs separate verification.
@@ -18,8 +18,8 @@ On Home Assistant 2026.10.2 with HACS, search for **Advatek PixLite Mk3** in HAC
 ### Manual installation
 
 1. Back up Home Assistant and your current integration folder.
-2. Download **Source code (zip)** from the [GitHub release](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases/tag/v0.4.2).
-3. Inside the extracted repository, copy only `custom_components/advatek_pixlite` into your configuration directory under `custom_components`. Replace the entire folder when upgrading. Check that `/config/custom_components/advatek_pixlite/manifest.json` contains version `0.4.2`. Keep `_client`, `translations` and `brand` together with it.
+2. Download **Source code (zip)** from the [GitHub releases](https://github.com/advatekcommunitylabs/PixLite-Mk3-Home-Assistant/releases).
+3. Inside the extracted repository, copy only `custom_components/advatek_pixlite` into your configuration directory under `custom_components`. Replace the entire folder when upgrading. Check that `/config/custom_components/advatek_pixlite/manifest.json` contains the version you downloaded (for this guide, `1.0.0`). Keep `_client`, `translations` and `brand` together with it.
 4. Restart Home Assistant.
 
 ### Add a controller
