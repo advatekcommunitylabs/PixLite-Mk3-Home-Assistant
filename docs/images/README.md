@@ -1,5 +1,18 @@
 # Screenshot provenance
 
+## Native dashboard captures — 29 December 2026
+
+These screenshots are lossless crops of two separate native Home Assistant dashboard captures connected to real PixLite A4-S Mk3 and E16-S Mk3 controllers. Both capture sessions were read-only; no controller commands or physical output tests were performed to create these screenshots. The example dashboard uses Home Assistant cards and is not installed automatically.
+
+| File | What it shows | Source crop |
+| --- | --- | --- |
+| `home-assistant-lighting-controls.png` | Independent native brightness and colour controls at their displayed 100% setting | 2048 × 568 pixels, cropped from the 2560 × 1600 capture |
+| `home-assistant-controller-monitoring.png` | Both operating modes and temperatures, A4 voltage and E16 playback status | 1024 × 330 pixels, cropped from the separate 1920 × 1080 capture |
+
+Displayed values are genuine states/readings from their respective capture sessions, not fabricated or synchronised measurements. Model-specific values vary by controller; the lighting controls are not a measurement of emitted light. Crops omit unrelated interface regions without modifying displayed controls or values.
+
+## Historical captures — 23 October 2026
+
 These are existing browser captures from 23 October 2026, using Home Assistant 2026.10.2 connected to physical PixLite A4-S Mk3 and E16-S Mk3 controllers. The integration was development commit `d84d1715acf5b45674f03df6ef2168ce9c975c7e`. They illustrate the interface and are not a fresh run of the published beta.
 
 | File | What it shows | Original capture |
